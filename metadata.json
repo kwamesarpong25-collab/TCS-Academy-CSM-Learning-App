@@ -1,0 +1,6 @@
+{
+  "name": "TCS Academy",
+  "description": "A comprehensive 17-week self-paced Technical Customer Success course with real-world SaaS case studies, inline terminology explainers, interactive labs, role plays, and portfolio assignments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

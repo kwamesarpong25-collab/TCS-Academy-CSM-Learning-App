@@ -1,0 +1,122 @@
+import { useState } from 'react';
+import { GraduationCap, Menu } from 'lucide-react';
+import { Dashboard } from './components/Dashboard';
+import { LabsHub } from './components/InteractiveLabs';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PortfolioHub } from './components/PortfolioHub';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { ActiveRoute, Sidebar } from './components/Sidebar';
+import { WeekView } from './components/WeekView';
+import { useCourseProgress } from './hooks/useCourseProgress';
+
+export default function App() {
+  const [route, setRoute] = useState<ActiveRoute>({ view: 'dashboard' });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const {
+    progress,
+    completedAssignmentCount,
+    startedAssignmentCount,
+    toggleLessonComplete,
+    toggleVideoWatched,
+    toggleCaseStudyComplete,
+    saveCaseStudyNotes,
+    toggleRolePlayComplete,
+    saveRolePlayNotes,
+    updateAssignment,
+    setLastVisited,
+    importProgressJson,
+    resetProgress,
+    buildPortfolioMarkdown,
+  } = useCourseProgress();
+
+  const handleNavigate = (next: ActiveRoute) => {
+    setRoute(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <Sidebar
+        route={route}
+        progress={progress}
+        completedAssignmentCount={completedAssignmentCount}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        onNavigate={handleNavigate}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Compact mobile top bar */}
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800 bg-[#0F1322] px-4 text-white lg:hidden">
+          <button
+            type="button"
+            onClick={() => handleNavigate({ view: 'dashboard' })}
+            className="flex items-center gap-2.5 cursor-pointer"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600">
+              <GraduationCap className="h-4 w-4 text-white" />
+            </div>
+            <span className="font-display text-sm font-bold tracking-tight whitespace-nowrap">
+              TCS Academy
+            </span>
+          </button>
+          <div className="flex items-center gap-2">
+            <PWAInstallButton variant="compact" />
+            <button
+              type="button"
+              aria-label="Open course menu"
+              onClick={() => setMobileMenuOpen(true)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 min-w-0">
+          {route.view === 'dashboard' && (
+            <Dashboard
+              progress={progress}
+              completedAssignmentCount={completedAssignmentCount}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {route.view === 'week' && (
+            <WeekView
+              weekNumber={route.week}
+              initialTab={route.tab}
+              initialLessonId={route.lessonId}
+              progress={progress}
+              onNavigate={handleNavigate}
+              onToggleLesson={toggleLessonComplete}
+              onToggleVideo={toggleVideoWatched}
+              onToggleCaseStudy={toggleCaseStudyComplete}
+              onSaveCaseNotes={saveCaseStudyNotes}
+              onToggleRolePlay={toggleRolePlayComplete}
+              onSaveRolePlayNotes={saveRolePlayNotes}
+              onUpdateAssignment={updateAssignment}
+              onSetLastVisited={setLastVisited}
+            />
+          )}
+
+          {route.view === 'portfolio' && (
+            <PortfolioHub
+              progress={progress}
+              completedAssignmentCount={completedAssignmentCount}
+              startedAssignmentCount={startedAssignmentCount}
+              onNavigate={handleNavigate}
+              onBuildPortfolioMarkdown={buildPortfolioMarkdown}
+              onImportJson={importProgressJson}
+              onResetAll={resetProgress}
+            />
+          )}
+
+          {route.view === 'labs' && <LabsHub />}
+        </main>
+      </div>
+      <OfflineIndicator />
+    </div>
+  );
+}
