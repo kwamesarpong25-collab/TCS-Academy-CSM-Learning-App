@@ -1,4 +1,6 @@
-# TCS Academy — Technical Customer Success Mastery
+# TCS Academy™ — Technical Customer Success Mastery
+
+**Created & Built by Kwame Sarpong™**
 
 **TCS Academy** is a self-paced, portfolio-driven **17-week Technical Customer Success (CS & TCS) learning platform** and installable Progressive Web App (PWA). Built around real-world scenarios from leading SaaS companies, it bridges both the **commercial/strategic** side and the **technical/operational** side of Customer Success so you can learn practically, practice in interactive labs, and graduate with a tangible portfolio for job interviews.
 
@@ -211,3 +213,12 @@ npm run preview
 ## Privacy & Data Storage
 
 TCS Academy stores all learning progress, watched video checkboxes, case study notes, role-play reflections, and assignment drafts **100% locally on your device** using browser `localStorage`. No personal data or assignments are sent to any external server. Keep periodic backups via **Portfolio Hub → Backup JSON** so you never lose your work if you clear browser data or change devices.
+
+---
+
+## Author & Trademark
+
+**TCS Academy™** was designed and built by **Kwame Sarpong**.
+
+© 2026 **Kwame Sarpong™**. All rights reserved. Please credit **Kwame Sarpong** when referencing or sharing this project.
+

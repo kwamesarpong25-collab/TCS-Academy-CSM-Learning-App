@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { GraduationCap, Menu } from 'lucide-react';
+import { CourseReadme } from './components/CourseReadme';
 import { Dashboard } from './components/Dashboard';
 import { LabsHub } from './components/InteractiveLabs';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -10,7 +11,7 @@ import { WeekView } from './components/WeekView';
 import { useCourseProgress } from './hooks/useCourseProgress';
 
 export default function App() {
-  const [route, setRoute] = useState<ActiveRoute>({ view: 'dashboard' });
+  const [route, setRoute] = useState<ActiveRoute>({ view: 'readme' });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const {
@@ -51,7 +52,7 @@ export default function App() {
         <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800 bg-[#0F1322] px-4 text-white lg:hidden">
           <button
             type="button"
-            onClick={() => handleNavigate({ view: 'dashboard' })}
+            onClick={() => handleNavigate({ view: 'readme' })}
             className="flex items-center gap-2.5 cursor-pointer"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600">
@@ -75,6 +76,10 @@ export default function App() {
         </header>
 
         <main className="flex-1 min-w-0">
+          {route.view === 'readme' && (
+            <CourseReadme progress={progress} onNavigate={handleNavigate} />
+          )}
+
           {route.view === 'dashboard' && (
             <Dashboard
               progress={progress}
@@ -115,6 +120,15 @@ export default function App() {
 
           {route.view === 'labs' && <LabsHub />}
         </main>
+
+        <footer className="no-print border-t border-slate-200 bg-white px-6 py-5 text-xs text-slate-500 lg:px-12">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+            <p className="font-medium text-slate-700">
+              TCS Academy<span aria-hidden="true">™</span> · Built by Kwame Sarpong
+            </p>
+            <p>© 2026 Kwame Sarpong. All rights reserved.</p>
+          </div>
+        </footer>
       </div>
       <OfflineIndicator />
     </div>

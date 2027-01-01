@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  FileText,
   FlaskConical,
   GraduationCap,
   LayoutGrid,
@@ -11,6 +12,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { WeekIcon } from './WeekIcon';
 
 export type ActiveRoute =
+  | { view: 'readme' }
   | { view: 'dashboard' }
   | { view: 'week'; week: number; tab?: 'lessons' | 'videos' | 'case-study' | 'role-play' | 'assignment'; lessonId?: string }
   | { view: 'portfolio' }
@@ -47,7 +49,7 @@ export function Sidebar({
       <div className="flex items-center justify-between px-5 py-5">
         <button
           type="button"
-          onClick={() => handleSelect({ view: 'dashboard' })}
+          onClick={() => handleSelect({ view: 'readme' })}
           className="flex items-center gap-3 text-left cursor-pointer"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
@@ -90,6 +92,13 @@ export function Sidebar({
       {/* Primary utility navigation */}
       <div className="space-y-1 px-3 py-3 border-b border-slate-800/80">
         {[
+          {
+            label: 'Course Guide',
+            icon: FileText,
+            active: route.view === 'readme',
+            meta: 'README',
+            onClick: () => handleSelect({ view: 'readme' }),
+          },
           {
             label: 'Course Dashboard',
             icon: LayoutGrid,
@@ -181,6 +190,12 @@ export function Sidebar({
           );
         })}
       </nav>
+
+      {/* Creator attribution */}
+      <div className="border-t border-slate-800/80 px-5 py-3 text-[11px] text-slate-400">
+        <p className="font-medium text-slate-300">Built by Kwame Sarpong™</p>
+        <p className="mt-0.5">© 2026 All rights reserved</p>
+      </div>
     </div>
   );
 
