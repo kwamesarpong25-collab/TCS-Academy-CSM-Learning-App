@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Award,
   BookOpen,
   Briefcase,
   Building2,
+  GraduationCap,
   Search,
   TrendingUp,
   Users,
@@ -74,34 +74,37 @@ export function Dashboard({
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <section className="bg-gradient-to-br from-[#0B1620] via-[#0F1F2E] to-[#132B3A] px-6 py-12 text-white lg:px-12 lg:py-16">
+      {/* Deep slate hero matching the reference aesthetic */}
+      <section className="bg-gradient-to-br from-[#0F1322] via-[#171C33] to-[#1D2040] px-6 py-12 text-white lg:px-12 lg:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-300">
-            <TrendingUp className="h-4 w-4" />
-            <span>11-Module Digital Marketing Course · RD Station™ English Edition</span>
+          <div className="flex items-center gap-2 text-xs font-medium text-indigo-300">
+            <GraduationCap className="h-4 w-4" />
+            <span>17-Week Technical Customer Success Course</span>
           </div>
 
-          <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight text-white [text-wrap:balance] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
-            Master Digital Marketing From Beginner to Strategist
+          <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+            Master Technical & Non-Technical Customer Success
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-            Adapted in comprehensive English from RD Station’s acclaimed study plan—covering Inbound, SEO, Content, Conversion, Email &amp; WhatsApp Automation, Sales Alignment, GA4 Analytics, AI Workflows, and a graded Certificate of Completion.
+            A comprehensive, portfolio-driven course built around real-world case studies from top SaaS companies. Learn the lifecycle, metrics, technical integrations, and AI tools that define modern Customer Success.
           </p>
 
+          {/* Progress track */}
           <div className="mt-8 max-w-md">
             <div className="flex items-center justify-between text-xs tabular-nums">
               <span className="text-slate-300">Your progress</span>
-              <span className="font-semibold text-emerald-300">{completionPct}% complete</span>
+              <span className="font-semibold text-indigo-300">{completionPct}% complete</span>
             </div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                className="h-full rounded-full bg-indigo-500 transition-all duration-300"
                 style={{ width: `${completionPct}%` }}
               />
             </div>
           </div>
 
+          {/* 4 KPI cards */}
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
@@ -120,12 +123,12 @@ export function Dashboard({
                 label: 'Role Plays',
                 value: `${completedRolePlaysCount}/${TOTAL_ROLE_PLAYS}`,
                 icon: Users,
-                action: () => onNavigate({ view: 'week', week: 4, tab: 'role-play' }),
+                action: () => onNavigate({ view: 'week', week: 2, tab: 'role-play' }),
               },
               {
                 label: 'Assignments',
                 value: `${completedAssignmentCount}/${TOTAL_ASSIGNMENTS}`,
-                icon: Award,
+                icon: TrendingUp,
                 action: () => onNavigate({ view: 'portfolio' }),
               },
             ].map((stat) => {
@@ -137,7 +140,7 @@ export function Dashboard({
                   onClick={stat.action}
                   className="rounded-xl border border-white/10 bg-white/[0.04] p-5 text-left transition-colors hover:bg-white/[0.08] cursor-pointer"
                 >
-                  <Icon className="h-4 w-4 text-emerald-300" />
+                  <Icon className="h-4 w-4 text-slate-300" />
                   <p className="mt-3 font-display text-2xl font-bold tabular-nums text-white">
                     {stat.value}
                   </p>
@@ -158,28 +161,28 @@ export function Dashboard({
                   lessonId: nextStep.lessonId,
                 })
               }
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-400 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {completedLessonsCount > 0 ? 'Continue Learning' : 'Start Module 1'}
+              {completedLessonsCount > 0 ? 'Continue Learning' : 'Start Week 1'}
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => onNavigate({ view: 'certificate' })}
+              onClick={() => onNavigate({ view: 'labs' })}
               className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-slate-100 transition-colors hover:bg-white/10 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Final Exam &amp; Certificate
+              Explore Interactive Labs
             </button>
           </div>
         </div>
       </section>
 
-      {/* Platform / Tool Case Study filter strip */}
+      {/* Real-world SaaS company filter strip */}
       <section className="border-b border-slate-200 bg-white px-6 py-5 lg:px-12">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2.5">
-          <div className="mr-2 flex items-center gap-2 text-xs font-medium text-slate-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500 mr-2">
             <Building2 className="h-4 w-4" />
-            <span>Featuring platforms &amp; case studies from</span>
+            <span>Real-world case studies from</span>
           </div>
           {ALL_COMPANIES.map((company) => {
             const active = selectedCompany === company.name;
@@ -188,10 +191,12 @@ export function Dashboard({
                 key={company.name}
                 type="button"
                 title={company.tagline}
-                onClick={() => setSelectedCompany(active ? 'All' : company.name)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                onClick={() =>
+                  setSelectedCompany(active ? 'All' : company.name)
+                }
+                className={`rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
@@ -206,11 +211,11 @@ export function Dashboard({
       <section className="mx-auto max-w-6xl px-6 py-10 lg:px-12">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
               Course Curriculum
             </h2>
             <p className="mt-1 text-sm text-slate-500 tabular-nums">
-              {ALL_WEEKS.length} modules · {TOTAL_LESSONS} lessons · {TOTAL_VIDEOS} English videos · {TOTAL_CASE_STUDIES} case studies · {TOTAL_ROLE_PLAYS} role plays · {TOTAL_ASSIGNMENTS} assignments
+              {ALL_WEEKS.length} weeks · {TOTAL_LESSONS} lessons · {TOTAL_VIDEOS} videos · {TOTAL_CASE_STUDIES} case studies · {TOTAL_ROLE_PLAYS} role plays · {TOTAL_ASSIGNMENTS} assignments
             </p>
           </div>
 
@@ -220,8 +225,8 @@ export function Dashboard({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search SEO, WhatsApp, GA4..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+              placeholder="Search lessons, terms, APIs..."
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -236,6 +241,7 @@ export function Dashboard({
           </div>
         </div>
 
+        {/* Track segmented filter bar */}
         <div className="mt-6 flex flex-wrap items-center gap-1.5">
           {(['All', ...ALL_TRACKS] as const).map((track) => {
             const active = selectedTrack === track;
@@ -262,18 +268,19 @@ export function Dashboard({
                 setSelectedTrack('All');
                 setSelectedCompany('All');
               }}
-              className="ml-2 text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+              className="ml-2 text-xs font-medium text-indigo-600 hover:underline cursor-pointer"
             >
               Clear filters
             </button>
           )}
         </div>
 
+        {/* Cards grid */}
         {filteredWeeks.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
             <p className="text-base font-semibold text-slate-800">No matching modules found</p>
             <p className="mt-1 text-sm text-slate-500">
-              Try clearing your search or switching track/platform filters.
+              Try clearing your search or switching track/company filters.
             </p>
           </div>
         ) : (
@@ -295,17 +302,18 @@ export function Dashboard({
                       <WeekIcon icon={week.icon} className="h-5 w-5" />
                     </div>
                     <span className="text-xs font-medium text-slate-500 tabular-nums">
-                      Module {week.week} · {week.primaryCompany}
+                      Week {week.week} · {week.primaryCompany}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-display text-lg font-bold leading-snug text-slate-900 group-hover:text-emerald-700 transition-colors">
+                  <h3 className="mt-5 font-display text-lg font-bold leading-snug text-slate-900 group-hover:text-indigo-700 transition-colors">
                     {week.title}
                   </h3>
                   <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
                     {week.subtitle}
                   </p>
 
+                  {/* Clean unboxed inline metadata */}
                   <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                     <span>{week.lessons.length} lessons</span>
                     <span aria-hidden="true">·</span>
@@ -333,8 +341,8 @@ export function Dashboard({
                       </span>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-1.5 text-sm font-medium text-emerald-700 group-hover:translate-x-0.5 transition-transform">
-                      <span>{started ? (done === week.lessons.length ? 'Review module' : 'Continue') : 'Start learning'}</span>
+                    <div className="mt-4 flex items-center gap-1.5 text-sm font-medium text-indigo-600 group-hover:translate-x-0.5 transition-transform">
+                      <span>{started ? (done === week.lessons.length ? 'Review week' : 'Continue') : 'Start learning'}</span>
                       <ArrowRight className="h-4 w-4" />
                     </div>
                   </div>

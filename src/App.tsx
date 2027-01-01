@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Menu, TrendingUp } from 'lucide-react';
-import { CertificateView } from './components/CertificateView';
+import { GraduationCap, Menu } from 'lucide-react';
 import { CourseReadme } from './components/CourseReadme';
 import { Dashboard } from './components/Dashboard';
 import { LabsHub } from './components/InteractiveLabs';
@@ -26,7 +25,6 @@ export default function App() {
     toggleRolePlayComplete,
     saveRolePlayNotes,
     updateAssignment,
-    updateCertificate,
     setLastVisited,
     importProgressJson,
     resetProgress,
@@ -50,17 +48,18 @@ export default function App() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800 bg-[#0B1620] px-4 text-white lg:hidden">
+        {/* Compact mobile top bar */}
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800 bg-[#0F1322] px-4 text-white lg:hidden">
           <button
             type="button"
             onClick={() => handleNavigate({ view: 'readme' })}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600">
-              <TrendingUp className="h-4 w-4 text-white" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600">
+              <GraduationCap className="h-4 w-4 text-white" />
             </div>
             <span className="font-display text-sm font-bold tracking-tight whitespace-nowrap">
-              Digital Marketing Academy™
+              TCS Academy
             </span>
           </button>
           <div className="flex items-center gap-2">
@@ -120,22 +119,14 @@ export default function App() {
           )}
 
           {route.view === 'labs' && <LabsHub />}
-
-          {route.view === 'certificate' && (
-            <CertificateView
-              progress={progress}
-              completedAssignmentCount={completedAssignmentCount}
-              onUpdateCertificate={updateCertificate}
-            />
-          )}
         </main>
 
         <footer className="no-print border-t border-slate-200 bg-white px-6 py-5 text-xs text-slate-500 lg:px-12">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
             <p className="font-medium text-slate-700">
-              Digital Marketing Academy™ · Original Curriculum by RD Station™
+              TCS Academy<span aria-hidden="true">™</span> · Built by Kwame Sarpong
             </p>
-            <p>English Edition built by Kwame Sarpong™ · © 2026</p>
+            <p>© 2026 Kwame Sarpong. Released under the MIT License.</p>
           </div>
         </footer>
       </div>

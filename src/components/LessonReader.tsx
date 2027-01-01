@@ -313,7 +313,7 @@ export function LessonReader({
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer"
               >
-                Open Module Case Study
+                Open Week Case Study
                 <ChevronRight className="h-4 w-4" />
               </button>
             )}

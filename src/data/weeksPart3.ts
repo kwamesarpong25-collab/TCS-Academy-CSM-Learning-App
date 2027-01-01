@@ -2,589 +2,1306 @@ import { WeekModule } from '../types/course';
 
 export const weeksPart3: WeekModule[] = [
   {
-    week: 9,
-    title: 'Planning and Insights',
-    shortTitle: 'Planning & Insights',
-    subtitle: 'Full-Funnel Strategy, Channel Selection, Conversational Marketing & Market Trends',
-    track: 'Strategy',
-    icon: 'map',
+    week: 13,
+    title: 'Technical Support & IT Fundamentals',
+    shortTitle: 'Technical Support & IT Fundamentals',
+    subtitle: 'Ticketing, OS Troubleshooting, PostgreSQL, Cloud Platforms, IT Security & Technical Communication',
+    track: 'Technical',
+    icon: 'lifebuoy',
+    accentColor: 'border-t-cyan-500',
+    iconBg: 'bg-cyan-50',
+    iconText: 'text-cyan-600',
+    accentHex: '#0896b2',
+    primaryCompany: 'Canonical',
+    lessons: [
+      {
+        id: 'w13-l1',
+        title: 'Ticketing Mastery, SLAs, Triage & Escalation Tiers',
+        readTime: '10 min',
+        summary: 'Manage Tier-1 through Tier-3 ticket flows cleanly so urgent production issues escalate fast without flooding Engineering.',
+        sections: [
+          {
+            heading: 'Priority Severity Definitions (P1–P4)',
+            paragraphs: [
+              'Every customer thinks their ticket is urgent. Objective severity definitions protect your support engineers from alert fatigue while guaranteeing real production outages get immediate response.'
+            ],
+            table: {
+              headers: ['Severity', 'Impact Definition', 'Typical First Response SLA'],
+              rows: [
+                ['P1 — Critical', 'Complete production outage or active security breach', '15–60 min (24/7)'],
+                ['P2 — High', 'Core feature broken with no reasonable workaround', '2–4 business hours'],
+                ['P3 — Normal', 'Partial bug or minor workflow disruption w/ workaround', '1 business day'],
+                ['P4 — Low', 'How-to question, cosmetic bug, or feature request', '2–3 business days']
+              ]
+            }
+          }
+        ],
+        keyTakeaways: [
+          'Always separate Customer Emotion from Technical Severity — communicate warmly even while classifying a ticket accurately as P2 or P3.'
+        ],
+        terms: [
+          {
+            term: 'MTTR',
+            definition: 'Mean Time to Resolution — average elapsed time from ticket creation until verified resolution.',
+            example: 'Adding reproducible curl snippets cut Tier-2 MTTR from 18 hours to 4 hours.'
+          },
+          {
+            term: 'FRT',
+            definition: 'First Response Time — how fast a customer receives a meaningful human acknowledgment after opening a ticket.',
+            example: 'Target FRT on P1 tickets at Canonical Enterprise is under 60 minutes.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'JD Insight: Canonical & Teramind',
+            kind: 'jd-insight',
+            body: 'Technical CS interviews frequently give you 4 mock tickets and ask you to prioritize them in order with justification.'
+          }
+        ]
+      },
+      {
+        id: 'w13-l2',
+        title: 'OS Troubleshooting: Linux, Windows & macOS Basics',
+        readTime: '12 min',
+        summary: 'Learn the everyday shell commands, log locations, permissions checks, and process diagnostics that unblock endpoint and server customers rapidly.',
+        sections: [
+          {
+            heading: 'Essential Linux Diagnostic Commands for TCS',
+            paragraphs: [
+              'When an on-prem agent or Ubuntu Pro node misbehaves, knowing 8 fundamental read-only diagnostic commands lets you gather evidence in two minutes instead of guessing.'
+            ],
+            codeBlock: {
+              label: 'Everyday Read-Only Linux Triage Commands',
+              language: 'bash',
+              content: `# Check running service status & recent logs
+sudo systemctl status ua-timer.service
+sudo journalctl -u ua-timer.service -n 50 --no-pager
+
+# Check disk space, memory & top CPU processes
+df -h
+free -m
+ps aux --sort=-%cpu | head -n 10
+
+# Test DNS resolution & HTTPS endpoint connectivity
+dig +short us.i.posthog.com
+curl -Iv https://us.i.posthog.com/decide`
+            }
+          }
+        ],
+        keyTakeaways: [
+          'Half of "software is frozen" escalations trace back to full disk (df -h), expired certs, DNS failure, or blocked outbound port 443.'
+        ],
+        terms: [
+          {
+            term: 'systemd / journalctl',
+            definition: 'Standard Linux service manager and log viewer used on Ubuntu/Debian/RHEL to inspect background daemons and crash errors.',
+            example: 'Running journalctl instantly shows why a monitoring agent restarted.'
+          },
+          {
+            term: 'Firewall / Port 443',
+            definition: 'Network rule allowing encrypted outbound HTTPS traffic; corporate proxies frequently block SaaS agent heartbeats until whitelisted.',
+            example: 'Verifying curl -Iv proves whether traffic exits the customer’s firewall.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Field Tip: Always Run Read-Only First',
+            kind: 'field-tip',
+            body: 'Never ask a customer to run destructive commands (rm, chmod 777, restart prod) on a first call — inspect logs safely first.'
+          }
+        ]
+      },
+      {
+        id: 'w13-l3',
+        title: 'PostgreSQL & SQL Fluency for Customer Success',
+        readTime: '13 min',
+        summary: 'Query live adoption cohorts, churn flags, and product usage tables independently with clean SELECT, JOIN, GROUP BY, and CASE statements.',
+        sections: [
+          {
+            heading: 'Why SQL Is the #1 Technical Multiplier for CSMs',
+            paragraphs: [
+              'CSMs who can write a 15-line SQL query stop waiting three days for Data Analysts just to pull "Which accounts >$50k dropped API calls by >25% over the last 30 days?"'
+            ],
+            codeBlock: {
+              label: 'PostgreSQL Query: Spot High-Value Usage Drops',
+              language: 'sql',
+              content: `SELECT
+  a.account_name,
+  a.arr_usd,
+  SUM(CASE WHEN e.event_date >= CURRENT_DATE - 30 THEN e.event_count ELSE 0 END) AS last_30d,
+  SUM(CASE WHEN e.event_date < CURRENT_DATE - 30
+            AND e.event_date >= CURRENT_DATE - 60 THEN e.event_count ELSE 0 END) AS prev_30d
+FROM accounts a
+JOIN daily_usage_events e ON e.account_id = a.id
+WHERE a.status = 'active' AND a.arr_usd >= 40000
+GROUP BY a.account_name, a.arr_usd
+HAVING SUM(CASE WHEN e.event_date >= CURRENT_DATE - 30 THEN e.event_count ELSE 0 END)
+     < 0.75 * NULLIF(SUM(CASE WHEN e.event_date < CURRENT_DATE - 30
+            AND e.event_date >= CURRENT_DATE - 60 THEN e.event_count ELSE 0 END), 0)
+ORDER BY a.arr_usd DESC;`
+            }
+          }
+        ],
+        keyTakeaways: [
+          'Always use NULLIF(..., 0) to prevent divide-by-zero crashes and alias table columns cleanly.'
+        ],
+        terms: [
+          {
+            term: 'JOIN',
+            definition: 'SQL operation combining rows from two related tables (e.g., accounts and usage_events) on a shared key like account_id.',
+            example: 'Joining billing ARR with daily logins to spot high-dollar churn risk.'
+          },
+          {
+            term: 'HAVING vs. WHERE',
+            definition: 'WHERE filters individual rows BEFORE grouping; HAVING filters aggregated sums/counts AFTER GROUP BY.',
+            example: 'Filtering accounts whose summed 30-day events fell below 75%.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'JD Insight: PostHog & Camunda SQL Checks',
+            kind: 'jd-insight',
+            body: 'Expect practical SQL prompts on take-home tests asking you to calculate retention by cohort or spot anomalous usage drops.'
+          }
+        ]
+      },
+      {
+        id: 'w13-l4',
+        title: 'Cloud Platforms: AWS, GCP, Azure & Kubernetes Concepts',
+        readTime: '11 min',
+        summary: 'Speak the everyday vocabulary of cloud architects — VPCs, IAM roles, containers, Kubernetes pods, and SaaS vs. self-managed deployments.',
+        sections: [
+          {
+            heading: 'SaaS Cloud vs. VPC / Self-Managed Tradeoffs',
+            paragraphs: [
+              'Regulated enterprises frequently ask to run software (like Camunda 8, PostHog, or Teramind) inside their own AWS/GCP/Azure VPC or on-premises Kubernetes cluster. Knowing the operational split helps you scope deployments accurately.'
+            ],
+            table: {
+              headers: ['Model', 'Who Manages Infra & Upgrades?', 'Typical Buyer'],
+              rows: [
+                ['Vendor-Hosted SaaS', 'Vendor runs servers, DB, scaling, patches', 'Fast-moving SMB / Mid-Market'],
+                ['BYOC / Single-Tenant VPC', 'Runs in customer cloud account, vendor automates', 'Fintech & Healthcare'],
+                ['Self-Managed (K8s / On-Prem)', 'Customer SREs manage upgrades, HA, backups', 'Banks, Gov & Defense']
+              ]
+            }
+          }
+        ],
+        keyTakeaways: [
+          'Self-managed Kubernetes deployments require 3x more proactive upgrade guidance than vendor-hosted SaaS.'
+        ],
+        terms: [
+          {
+            term: 'VPC (Virtual Private Cloud)',
+            definition: 'An isolated private network inside AWS/GCP/Azure protecting databases and internal services from the public internet.',
+            example: 'Requiring PrivateLink or IP allow-listing before connecting a BI warehouse.'
+          },
+          {
+            term: 'Kubernetes (K8s)',
+            definition: 'Open-source container orchestration engine managing autoscaling, health checks, and rolling updates of microservices.',
+            example: 'Camunda 8 self-managed clusters deploy via Helm charts onto AWS EKS or GCP GKE.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Field Tip: Always Ask Cloud Version',
+            kind: 'field-tip',
+            body: 'Know whether the customer runs EKS/GKE/AKS and what K8s version they stay pinned to — old versions cause painful Helm install breaks.'
+          }
+        ]
+      },
+      {
+        id: 'w13-l5',
+        title: 'IT Security, Compliance & Enterprise Questionnaires',
+        readTime: '11 min',
+        summary: 'Navigate SOC 2 Type II, ISO 27001, GDPR, HIPAA, encryption at rest/in transit, and least-privilege IAM without freezing deals in InfoSec.',
+        sections: [
+          {
+            heading: 'Four Concepts That Clear 80% of InfoSec Calls',
+            paragraphs: [
+              'Most CSMs panic when an enterprise InfoSec team sends a 180-row Excel spreadsheet. Learn the four foundational answers and maintain a pre-approved Trust Center packet ready to forward immediately.'
+            ],
+            bullets: [
+              'Encryption: TLS 1.2/1.3 in transit (HTTPS) + AES-256 at rest (database/S3).',
+              'Least Privilege (RBAC): Grant users and API keys only the narrowest permissions required.',
+              'Compliance Frameworks: SOC 2 Type II (controls audited over time), ISO 27001 (global), GDPR (EU privacy & data residency), HIPAA (US healthcare + BAA).',
+              'Incident Response & SLA: Documented breach notification windows (typically 24–72 hrs).'
+            ]
+          }
+        ],
+        keyTakeaways: [
+          'Keep your company’s live Trust Center URL bookmarked — never guess security compliance answers by memory.'
+        ],
+        terms: [
+          {
+            term: 'SOC 2 Type II',
+            definition: 'An independent audit verifying a SaaS company’s security, availability, and confidentiality controls operated effectively over 6–12 months.',
+            example: 'Virtually every US enterprise procurement process asks for your latest SOC 2 Type II report.'
+          },
+          {
+            term: 'DPA (Data Processing Addendum)',
+            definition: 'A legally binding contract annex defining GDPR data handling, sub-processors, residency, and deletion obligations.',
+            example: 'Required before any German or EU enterprise imports personal customer emails.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Warning: Never Improvise Security Claims',
+            kind: 'warning',
+            body: 'Always loop in InfoSec/Security Engineering for custom questionnaires — one inaccurate "yes, we support HIPAA" creates severe legal liability.'
+          }
+        ]
+      },
+      {
+        id: 'w13-l6',
+        title: 'Technical Communication: Translating Between Engineers & Executives',
+        readTime: '10 min',
+        summary: 'Become the rare translator who speaks deep root-cause precision to DevOps AND clean dollar/risk clarity to C-level executives in the same thread.',
+        sections: [
+          {
+            heading: 'Dual-Layer Status Updates',
+            paragraphs: [
+              'When emailing mixed threads containing both a Staff Engineer and a VP, write a 2-sentence Executive Summary at the top followed by a labeled Technical Appendix below. Both readers finish happy in 30 seconds.'
+            ],
+            codeBlock: {
+              label: 'Template: Dual-Layer Executive + Technical Update',
+              language: 'text',
+              content: `Executive Summary: Live patch syncing is fully restored across 100% of production nodes as of 14:10 UTC with zero data exposure. No renewal or audit dates are impacted.
+
+Technical Detail (for Platform Eng):
+- Root Cause: Expired outbound TLS proxy CA bundle blocked apt-esm repo polling on 42 hosts.
+- Fix Applied: Updated ca-certificates package (v2025.04) and verified heartbeat via pro status --format json.
+- Next Step: Added automated cert-expiry alert inside staging monitor (30d threshold).`
+            }
+          }
+        ],
+        keyTakeaways: [
+          'Executives read top-down for business impact; engineers read for reproducibility and root cause — serve both explicitly.'
+        ],
+        terms: [
+          {
+            term: 'Dual-Layer Messaging',
+            definition: 'Structuring technical communications with a plain-English business headline above granular technical diagnostics.',
+            example: 'Eliminates back-and-forth "can you translate what that means for the board?" replies.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Playbook: Own the First Paragraph',
+            kind: 'playbook',
+            body: 'Test every status memo by reading ONLY the first two sentences. If a busy COO still knows status, impact, and next date, it passes.'
+          }
+        ]
+      }
+    ],
+    caseStudy: {
+      id: 'cs-w13',
+      company: 'Canonical',
+      roleTitle: 'Technical Support & Account Engineer (Enterprise Linux)',
+      title: 'Triage Sprint: 4 Simultaneous Tickets Including a Failing Production Patch Pipeline',
+      difficulty: 'Advanced',
+      businessModel: 'Enterprise Ubuntu Pro infrastructure support backed by strict P1–P4 SLAs across hybrid AWS/on-prem enterprise fleets.',
+      scenario: [
+        'It is Monday 8:30 AM. Four tickets sit in your queue simultaneously: (A) A bank’s production payment nodes failing OpenSSL CVE patches after a proxy change; (B) A mid-market admin asking how to write a PostgreSQL audit query; (C) A Fortune 500 InfoSec VP demanding your SOC 2 + DPA packet before a $300k Friday renewal; (D) A trial user annoyed about a dashboard font alignment glitch.'
+      ],
+      metrics: [
+        { label: 'Ticket A Impact', value: 'P1 Security', note: '42 prod bank nodes unpatched' },
+        { label: 'Ticket C Revenue', value: '$300k ARR', note: 'Renewal deadline Friday' },
+        { label: 'Ticket B Type', value: 'P3 How-To', note: 'SQL cohort report' },
+        { label: 'Ticket D Type', value: 'P4 Cosmetic', note: 'Trial UI quirk' }
+      ],
+      stakeholders: [
+        { name: 'Bank SRE Lead', role: 'Ticket A Owner', priority: 'Restore OpenSSL CVE patching immediately', sentiment: 'Urgent' },
+        { name: 'Enterprise InfoSec VP', role: 'Ticket C Owner', priority: 'Verify SOC 2 Type II + DPA compliance fast', sentiment: 'Time-pressed' }
+      ],
+      jdSkillsTested: [
+        'Objective P1–P4 SLA triage under pressure',
+        'Linux proxy/TLS/journalctl diagnostic intuition',
+        'SOC 2 / DPA rapid response routing',
+        'Dual-layer executive + engineering written updates'
+      ],
+      questions: [
+        'Rank Tickets A–D in exact execution order and state the target response time and SLA classification for each.',
+        'List the first 3 read-only Linux diagnostic commands you ask the Bank SRE Lead to run for Ticket A.',
+        'Write a crisp Dual-Layer Update once the proxy TLS cert mismatch is identified.'
+      ],
+      idealApproach: [
+        'Priority order: (1) Ticket A (P1 production security patch outage — immediate 15-min ack + SRE bridge); (2) Ticket C (Commercial Urgent — send Trust Center URL + loop InfoSec inside 1 hour to unblock $300k Friday close); (3) Ticket B (P3 — schedule async SQL template reply within 4 hrs); (4) Ticket D (P4 — thank user & log backlog ticket inside 24 hrs).',
+        'Ask Bank SRE for: curl -Iv https://esm.ubuntu.com, sudo ua/pro status --format json, and journalctl / proxy CA bundle check.'
+      ]
+    },
+    rolePlay: {
+      id: 'rp-w13',
+      title: 'Triage Bridge: Bank SRE Facing Blocked CVE Patches',
+      company: 'Canonical',
+      persona: 'Elena Vance, Principal SRE at Apex Bank',
+      objective: 'Isolate the Linux proxy/TLS issue calmly using read-only checks and keep the CISO updated clearly.',
+      brief: 'Production Ubuntu nodes stopped receiving High-severity OpenSSL patches right after Saturday’s firewall change.',
+      steps: [
+        {
+          id: 'rp13-s1',
+          speaker: 'Elena Vance',
+          role: 'Principal SRE',
+          message: 'Our compliance scanner just lit up red across 42 payment hosts — ESM apt updates are throwing SSL certificate errors since Saturday night. Are your Ubuntu repos down?',
+          contextHint: 'Check status cleanly and guide read-only outbound TLS/proxy inspection without guessing wildly.',
+          choices: [
+            {
+              label: 'Guide targeted read-only curl & pro status checks',
+              quality: 'strong',
+              responsePreview: 'Our repo status is 100% green globally right now, so let’s verify outbound routing from one affected node first. Could you share the output of `curl -Iv https://esm.ubuntu.com` and `pro status --format json`? Since this started right after Saturday’s firewall change, a missing proxy CA certificate is our fastest check.',
+              feedback: 'Fast, structured, calm, and isolates the likely proxy TLS mismatch in one step.',
+              customerReaction: 'Aha — `curl -Iv` shows `SSL certificate problem: self signed certificate in certificate chain`! Our new proxy swapped the CA bundle.'
+            },
+            {
+              label: 'Tell her to turn off SSL verification globally',
+              quality: 'weak',
+              responsePreview: 'Just add `--insecure` or disable SSL checks in apt so updates go through faster tonight.',
+              feedback: 'Disabling TLS verification on banking payment servers violates basic security compliance and exposes nodes to MITM attacks!',
+              customerReaction: 'Absolutely not — our CISO would fire both of us.'
+            }
+          ]
+        }
+      ],
+      debriefPoints: [
+        'Never recommend disabling TLS/SSL verification in production environments.',
+        'Isolate vendor status vs. customer network/proxy changes in the very first diagnostic step.'
+      ]
+    },
+    assignment: {
+      id: 'assign-w13',
+      title: 'Technical Triage Playbook + PostgreSQL Cohort Query',
+      deliverableType: 'Portfolio Technical Artifact',
+      estimatedTime: '60 min',
+      brief: 'Submit a prioritized 4-ticket triage memo, Linux diagnostic checklist, and a clean commented PostgreSQL query spotting usage drops across accounts >$40k ARR.',
+      requirements: [
+        'Rank Tickets A–D with SLA classification, owner, and exact target response times.',
+        'Include 5 safe read-only Linux commands and what each verifies.',
+        'Write a commented PostgreSQL query handling divide-by-zero safely with NULLIF.'
+      ],
+      rubric: [
+        'Sound security hygiene (zero --insecure shortcuts)',
+        'Syntactically valid, readable PostgreSQL query',
+        'Crisp dual-layer communication for SRE + CISO'
+      ],
+      template: `# Technical Support Triage Playbook & SQL Check
+
+## 1. Queue Priority Order
+1. Ticket A (P1 — 15m SLA): Bank CVE patching TLS issue
+2. Ticket C (Commercial Urgent — 1h SLA): $300k InfoSec SOC 2 packet
+3. Ticket B (P3 — 4h SLA): SQL audit query coaching
+4. Ticket D (P4 — 24h SLA): Trial UI font bug
+
+## 2. Read-Only Linux Checklist
+...
+
+## 3. PostgreSQL Usage Drop Query
+...`,
+      portfolioTip: 'Pasting one clean, verified SQL query inside your Notion portfolio immediately validates TCS technical readiness.'
+    }
+  },
+  {
+    week: 14,
+    title: 'Customer Success Plans & Health Score Models',
+    shortTitle: 'Customer Success Plans & Health Score Models',
+    subtitle: 'Building Living Success Plans, Designing Health Score Frameworks & Tracking ROI',
+    track: 'Applied Practice',
+    icon: 'clipboard',
     accentColor: 'border-t-indigo-500',
     iconBg: 'bg-indigo-50',
-    iconText: 'text-indigo-700',
-    accentHex: '#6366F1',
-    primaryCompany: 'RD Station',
+    iconText: 'text-indigo-600',
+    accentHex: '#4f46e5',
+    primaryCompany: 'Camunda',
     lessons: [
       {
-        id: 'm9-l1',
-        title: 'Building a Complete Marketing Plan: From Attraction to Sales',
-        readTime: '9 min',
-        summary: 'Connect goals, personas, channels, conversion offers, nurture sequences, SLAs, and KPIs into one executable 90-day strategic plan.',
+        id: 'w14-l1',
+        title: 'Turning Static Success Plans Into Executive Decision Tools',
+        readTime: '11 min',
+        summary: 'Upgrade basic task checklists into living ROI-anchored Success Plans that C-level sponsors actually review quarterly.',
         sections: [
           {
-            heading: 'Reverse-Engineer Revenue Goals Into Funnel Targets',
+            heading: 'Four Ingredients That Keep Success Plans Alive',
             paragraphs: [
-              'Strong marketing plans never start with “let’s post 3 times a week.” They start from the revenue goal and calculate backward through real conversion rates:',
-            ],
-            table: {
-              headers: ['Funnel Step', 'Example Conversion Rate', '90-Day Target Needed'],
-              rows: [
-                ['Revenue Goal', 'Avg deal $1,000', '$50,000 (50 new customers)'],
-                ['SQLs Needed', '25% close rate', '200 SQLs'],
-                ['MQLs Needed', '40% MQL → SQL acceptance', '500 MQLs'],
-                ['Total Leads Needed', '35% Lead → MQL score', '1,429 Leads'],
-                ['Website Visits Needed', '10% Landing Page CVR', '14,290 Visits'],
-              ],
-            },
-          },
-        ],
-        keyTakeaways: [
-          'Reverse-funnel math exposes unrealistic goals instantly before you waste a dollar.',
-          'Review progress monthly and reallocate budget toward the highest-converting bottleneck.',
-        ],
-        terms: [
-          {
-            term: 'Reverse-Funnel Planning',
-            definition: 'Working backward from a revenue target using historical conversion rates to calculate required traffic, leads, and MQLs.',
-            example: 'Needing 50 sales at 25% win rate proves you must deliver 200 SQLs.',
-          },
-        ],
-        sideNotes: [
-          {
-            title: '90-Day Focus',
-            body: 'Plan big for 12 months, execute tightly in 90-day sprints with 2 core experiments per month.',
-            kind: 'playbook',
-          },
-        ],
-      },
-      {
-        id: 'm9-l2',
-        title: 'Conversational Marketing: Create Conversations, Not Fires',
-        readTime: '8 min',
-        summary: 'Use WhatsApp, live chat, and instant DM routing to resolve questions proactively—turning hesitant browsers into loyal customers.',
-        sections: [
-          {
-            heading: 'Conversations Beat Static Waitlists',
-            paragraphs: [
-              'Modern buyers hate filling out a form and waiting 48 hours for a generic reply. RD Station’s Planning & Insights module frames Conversational Marketing as creating structured, helpful dialogues (instant FAQ bots + smooth human handoff) instead of chaotic inbox fires.',
+              'A static PDF emailed once after kickoff dies quietly. Living Success Plans connect every technical sprint directly to a business metric owned by an executive sponsor.'
             ],
             bullets: [
-              'Set clear response-time expectations inside automated welcome messages.',
-              'Tag conversation intents (Pricing, Support, Partnership, Refund) to route straight to the right owner.',
-              'Mine top 10 chat questions every month to inspire high-converting FAQ blogs and ad hooks.',
-            ],
-          },
+              'North-Star Value Metric (dollar savings, hours reclaimed, outage risk eliminated).',
+              'Baseline vs. Current vs. Target progress columns updated live before every call.',
+              'Red/Amber/Green milestone health paired with a named customer owner.',
+              'Explicit Executive Sponsor Sign-Off date so goals survive champion turnover.'
+            ]
+          }
         ],
         keyTakeaways: [
-          'Fast, structured conversations cut buying friction without burning out small teams.',
-          'Support and chat transcripts are free buyer-research goldmines.',
+          'Update the Success Plan in the first 3 minutes of every bi-weekly check-in so both sides view it as the single source of truth.'
         ],
         terms: [
           {
-            term: 'Conversational Marketing',
-            definition: 'Using real-time messaging channels (WhatsApp, chat, Instagram DMs) to qualify intent, answer objections, and guide buyers instantly.',
-            example: 'Answering a sizing or pricing question on WhatsApp in <2 minutes to close a stalled cart.',
-          },
+            term: 'North-Star Value Metric',
+            definition: 'The single business outcome that justifies an entire SaaS investment in the CFO’s eyes.',
+            example: 'Cutting manual claims exception handling from 42 hours to 4 hours using Camunda.'
+          }
         ],
         sideNotes: [
           {
-            title: '2026–2027 Market Trend',
-            body: 'Top-performing brands highlighted in RD Station’s Panoramas reports blend AI triage for routine questions with fast human empathy for complex deals.',
+            title: 'Field Tip: Track Baseline Screenshots',
             kind: 'field-tip',
-          },
-        ],
+            body: 'Always capture a "Before" baseline screenshot on Day 7 — trying to reconstruct pre-launch pain 10 months later fails.'
+          }
+        ]
       },
       {
-        id: 'm9-l3',
-        title: 'Applying Analytics: Real-World Growth Case Synthesis',
-        readTime: '8 min',
-        summary: 'Turn raw campaign numbers into sharp strategic narratives that win executive approval and budget.',
+        id: 'w14-l2',
+        title: 'Calibrating & Backtesting Health Score Frameworks',
+        readTime: '12 min',
+        summary: 'Use historical churn vs. renewal outcomes to tune false positives and false negatives out of your health score model.',
         sections: [
           {
-            heading: 'The 3-Slide Executive Insight Formula',
+            heading: 'Testing Whether Your Model Actually Predicts Churn',
             paragraphs: [
-              'Never dump 40 spreadsheet rows onto a CEO. Summarize every campaign insight using three clear beats:',
-            ],
-            steps: [
-              { title: '1. What Happened (Fact)', detail: 'Organic search traffic grew 34% MoM while paid LinkedIn CPL rose 22%.' },
-              { title: '2. Why It Happened (Diagnosis)', detail: 'New BoFu comparison articles ranked top 3, while LinkedIn creative hit ad fatigue.' },
-              { title: '3. What We Do Next (Decision)', detail: 'Shift $1,500 from tired LinkedIn ads into retargeting + publish 4 more comparison guides.' },
-            ],
-          },
+              'A health score is worthless if 60% of churned accounts showed "Green" 90 days before canceling. Run a quarterly calibration audit comparing actual renewals against scores from 120 days earlier — then down-weight noisy vanity signals and elevate proven predictive signals.'
+            ]
+          }
         ],
         keyTakeaways: [
-          'Data without a recommendation is just trivia—always end analysis with one clear decision.',
+          'Eliminate false positives (watermelons) by pairing usage volume with executive responsiveness and champion tenure.'
         ],
         terms: [
           {
-            term: 'Ad Fatigue',
-            definition: 'When an audience sees the same ad repeatedly, causing CTR to drop and CPA to rise.',
-            example: 'Frequency climbing above 4.0 while CTR drops from 2.1% to 0.7%.',
-          },
+            term: 'Backtesting',
+            definition: 'Running a newly weighted health score formula against past quarters’ renewal/churn outcomes to verify predictive accuracy before rolling it live.',
+            example: 'Confirming Red accounts churned at 5x the rate of Green accounts.'
+          }
         ],
         sideNotes: [
           {
-            title: 'Interview Secret',
-            body: 'Memorizing Fact → Diagnosis → Decision instantly makes your case-study answers sound like a seasoned Marketing Manager.',
-            kind: 'jd-insight',
-          },
+            title: 'Try the Interactive Lab Below',
+            kind: 'playbook',
+            body: 'Tune weights across adoption, technical support, relationship, and commercial metrics inside our Health Score Lab right below.'
+          }
         ],
+        embeddedLab: 'health-score'
       },
+      {
+        id: 'w14-l3',
+        title: 'Tracking & Presenting Hard ROI (Value Realization)',
+        readTime: '10 min',
+        summary: 'Build transparent, conservative ROI formulas CFOs actually trust — avoiding inflated vendor calculator exaggeration.',
+        sections: [
+          {
+            heading: 'Conservative ROI Wins Every Finance Review',
+            paragraphs: [
+              'CFOs laugh at vendor slides claiming "1,400% ROI!" Show conservative, customer-validated inputs (e.g., actual hourly rate × logged volume × 50% efficiency assumption) so Finance trusts your credibility instantly.'
+            ]
+          }
+        ],
+        keyTakeaways: [
+          'Label every assumption explicitly and invite the CFO to tweak the hourly rate live on the call — co-authored ROI never gets dismissed.'
+        ],
+        terms: [
+          {
+            term: 'Conservative ROI Assumption',
+            definition: 'Intentionally discounting estimated savings (e.g., using 50%–70% of max time saved) so finance leaders view the business case as credible and defensible.',
+            example: 'Claiming $180k conservative savings on a $70k platform beats an unbelievable $1.2M slide.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Playbook: Hard vs. Soft Savings',
+            kind: 'playbook',
+            body: 'Always highlight hard savings first (retired legacy licenses, prevented SLA fines) before soft savings (employee morale, future speed).'
+          }
+        ]
+      }
     ],
     caseStudy: {
-      id: 'dm-cs-9',
-      company: 'RD Station',
-      roleTitle: 'Digital Marketing Manager',
-      title: '90-Day Full-Funnel Turnaround Plan for a Regional E-Learning Brand',
-      difficulty: 'Executive',
-      businessModel: 'Hybrid B2C/B2B Growth & Marketing Automation Ecosystem',
+      id: 'cs-w14',
+      company: 'Camunda',
+      roleTitle: 'Enterprise Technical CSM',
+      title: 'Building a Multi-Department Success Plan & ROI Tracker for a Global Bank',
+      difficulty: 'Advanced',
+      businessModel: 'Enterprise orchestration licenses powering critical high-throughput banking workflows across multiple regional squads.',
       scenario: [
-        'SkillBridge wants $60,000 in new course sales over the next 90 days ($200 average ticket = 300 buyers). Currently they get sporadic Instagram inquiries, answer WhatsApp manually 10 hours late, and have zero email automation or reporting dashboards.',
-        'Build a reverse-funnel 90-day strategic roadmap prioritizing the highest-leverage moves first.',
+        'EuroTrust Bank uses Camunda ($320k ARR) across one retail loan-origination team. They want to prove unmistakable ROI inside 90 days to unlock a second wave (Commercial Lending — potential +$180k expansion) — but two legacy Java teams still bypass orchestration with manual spreadsheet queues.'
       ],
       metrics: [
-        { label: '90-Day Revenue Goal', value: '$60,000', note: '300 enrollments @ $200' },
-        { label: 'WhatsApp Reply Time', value: '10 hours', note: 'High lead drop-off' },
-        { label: 'Owned Email List', value: '1,200', note: 'Unused asset' },
+        { label: 'Current ARR', value: '$320,000', note: 'Retail Loans cluster' },
+        { label: 'Expansion Upside', value: '+$180,000', note: 'Commercial Lending' },
+        { label: 'Avg Loan Cycle', value: '9.4 days → 2.1d', note: '78% faster processing' },
+        { label: 'Audit SLA Fines', value: '$14k/mo → $0', note: 'Hard cash savings' }
       ],
       stakeholders: [
-        { name: 'Beatriz Rocha', role: 'Founder', priority: 'Hit $60k without risking huge ad spend', sentiment: 'Ambitious' },
-        { name: 'Lucas Meyer', role: 'Customer Support', priority: 'Stop drowning in repetitive DM questions', sentiment: 'Stressed' },
+        { name: 'Beatrice Lind', role: 'VP of Banking Ops', priority: 'Hard compliance savings + fast Commercial Lending rollout', sentiment: 'Champion' },
+        { name: 'Martin Keller', role: 'Head of Internal Audit', priority: 'Immutable BPMN process audit trails', sentiment: 'Supportive' }
       ],
-      jdSkillsTested: ['Reverse-Funnel Math', 'Conversational Marketing', 'Budget Prioritization', 'Executive Storytelling'],
+      jdSkillsTested: [
+        'Translating technical telemetry into CFO-ready hard ROI',
+        'Designing multi-department Success Plans with exit gates',
+        'Backtesting enterprise health scores'
+      ],
       questions: [
-        'Calculate traffic and leads needed if LP CVR = 15% and Lead → Sale rate = 8%.',
-        'Design the 3-month phased sprint plan (Month 1 Foundation, Month 2 Scale, Month 3 Optimize).',
-        'How will Conversational Marketing cut WhatsApp reply time from 10 hours to <5 minutes?',
+        'Draft EuroTrust’s conservative annual ROI calculation separating hard savings vs. capacity gains.',
+        'Which 3 metrics prove to Commercial Lending that Camunda is safe to replicate?'
       ],
       idealApproach: [
-        'Reverse math: 300 buyers ÷ 0.08 = 3,750 leads needed; 3,750 ÷ 0.15 = 25,000 targeted visits.',
-        'Month 1: Fix WhatsApp instant routing + launch landing page + activate 1,200 existing emails. Month 2: Launch Meta Ads + YouTube/SEO pillars. Month 3: Retarget warm visitors & refresh fatigued creative.',
-        'Deploy automated WhatsApp FAQ greeting capturing course goal + instant link to syllabus and enrollment.',
-      ],
+        'Hard savings alone ($14k/mo × 12 = $168k/yr avoided SLA fines) already pay back 52% of the entire license — before even counting 78% faster loan cycle revenue pull-forward.',
+        'Highlight immutable audit visibility for Internal Audit and zero unplanned downtime across 90 days.'
+      ]
     },
     rolePlay: {
-      id: 'dm-rp-9',
-      title: 'Pitching a Quarterly Marketing Budget to the Founder',
-      company: 'RD Station',
-      persona: 'Beatriz Rocha, Founder of SkillBridge',
-      objective: 'Present a reverse-funnel 90-day plan with confidence and secure sign-off on Phase 1 priorities.',
-      brief: 'Beatriz wants to jump straight to spending $10k on ads next week before fixing her slow WhatsApp replies or landing page.',
+      id: 'rp-w14',
+      title: 'Validating Your Conservative ROI Model With a Skeptical CFO',
+      company: 'Camunda',
+      persona: 'Henrik Holm, Deputy CFO at EuroTrust Bank',
+      objective: 'Co-author believable savings numbers live rather than defending inflated vendor claims.',
+      brief: 'Henrik leans forward during your ROI review and questions your labor-hour savings slide.',
       steps: [
         {
-          id: 'dm-rp-9-s1',
-          speaker: 'Beatriz Rocha',
-          role: 'Founder',
-          message: 'Forget landing pages and WhatsApp bots—let’s just drop $10,000 on Instagram ads this week so we hit $60k fast!',
-          contextHint: 'Use calm reverse-funnel logic to show why fixing conversion leaks first protects her cash.',
+          id: 'rp14-s1',
+          speaker: 'Henrik Holm',
+          role: 'Deputy CFO',
+          message: 'Every SaaS vendor puts "$600k saved in staff hours" on slides. I don’t lay off staff when a form runs faster — convince me this pays back real cash.',
+          contextHint: 'Strip out soft labor claims immediately and anchor on verifiable hard cash (avoided SLA penalties, retired tooling, faster revenue turn).',
           choices: [
             {
-              label: 'Show the leak math & propose a 7-day conversion sprint before scaling ads',
+              label: 'Strip soft hours & anchor on hard SLA penalty savings',
               quality: 'strong',
-              responsePreview: 'I want to hit $60k just as fast—and protecting your $10k matters. Right now our 10-hour WhatsApp delay leaks half of interested buyers. Give me 7 days to launch the focused landing page, email flow, and instant WhatsApp greeting; then we turn on the ads into a bucket with zero holes.',
-              feedback: 'Executive-level pushback: collaborative, ROI-driven, and concrete timeline.',
-              customerReaction: 'A 7-day fix makes complete sense. Let’s plug the leak first, then scale ads.',
+              responsePreview: 'Totally fair pushback — let’s throw out the soft labor line completely for a moment. Strictly from your own audited ops logs, eliminating late-loan SLA penalties saved $168k in direct hard cash this year, and cutting loan approval from 9.4 days to 2.1 days accelerated quarterly fee recognition. Let’s plug in whatever conservative discount rate you trust.',
+              feedback: 'CFOs immediately respect vendors who discard inflated soft math and invite co-authored scrutiny.',
+              customerReaction: 'Thank you — finally a realistic model. $168k hard savings makes the expansion business case straightforward.'
             },
             {
-              label: 'Run half the budget now while fixing slowly',
-              quality: 'acceptable',
-              responsePreview: 'Let’s test $5,000 right now and fix the landing page in parallel.',
-              feedback: 'Reasonable compromise, though still wastes part of the early ad spend on a leaky page.',
-              customerReaction: 'Okay, let’s watch results daily.',
-            },
-            {
-              label: 'Agree to spend all $10,000 immediately',
+              label: 'Argue that industry analysts agree with your calculator',
               quality: 'weak',
-              responsePreview: 'Sure, I’ll launch $10,000 on Instagram ads tomorrow.',
-              feedback: 'Sending paid traffic to a broken funnel burns cash and erodes founder trust.',
-              customerReaction: 'Great—let me know when sales roll in!',
-            },
-          ],
-        },
+              responsePreview: 'Actually Gartner benchmarks say banks save at least 400% over three years, so our slide is already conservative.',
+              feedback: 'Analyst averages mean zero to a skeptical CFO reviewing real cash budgets.',
+              customerReaction: 'Gartner doesn’t balance my P&L. Show me real EuroTrust cash.'
+            }
+          ]
+        }
       ],
       debriefPoints: [
-        'Smart strategy means saying “fix the bucket before pouring more water” with clear dates and math.',
-      ],
+        'Lead CFO reviews with hard cash (penalties avoided, licenses retired) before soft productivity hours.',
+        'Co-edit ROI assumptions live — skepticism melts when the CFO owns the inputs.'
+      ]
     },
     assignment: {
-      id: 'dm-as-9',
-      title: '90-Day Full-Funnel Digital Marketing Strategic Plan',
-      deliverableType: 'Executive Strategy Plan',
+      id: 'assign-w14',
+      title: 'Living Customer Success Plan & Conservative ROI Sheet',
+      deliverableType: 'Portfolio ROI & MSP Package',
       estimatedTime: '60 min',
-      brief: 'Combine everything from Modules 1–9 into one cohesive 90-day plan with reverse-funnel math, channel mix, automation, conversational flow, and KPI dashboard.',
+      brief: 'Build EuroTrust Bank’s multi-quarter Success Plan paired with a transparent hard-vs-soft ROI table ready to drop into an executive deck.',
       requirements: [
-        'Clear revenue objective + reverse-funnel table (Traffic → Leads → MQL → SQL → Sales).',
-        'Month 1, Month 2, and Month 3 execution milestones.',
-        'Conversational marketing workflow (WhatsApp/DM triage).',
-        'Fact → Diagnosis → Decision review cadence.',
+        'Separate Hard Cash Savings from Soft Capacity Gains clearly.',
+        'Include an interactive baseline → current → target tracker for 3 outcomes.',
+        'Document Commercial Lending expansion exit gates.'
       ],
       rubric: [
-        'Mathematically consistent reverse-funnel table.',
-        'Logical sequencing (fix conversion before scaling ads).',
-        'Executive-ready clarity and readability.',
+        'Credible, conservative finance math',
+        'No vague buzzword targets',
+        'Co-signable by a VP of Ops and Deputy CFO'
       ],
-      template: `# 90-Day Full-Funnel Digital Marketing Plan\n\n## 1. Objective & Reverse-Funnel Math\n- Revenue Target:\n- Visits Needed:\n- Leads Needed:\n- MQLs / SQLs Needed:\n- Customers Needed:\n\n## 2. Core Channels & Offer\n- Primary Channels:\n- Flagship Lead Magnet:\n\n## 3. 3-Month Roadmap\n- **Month 1 (Foundation & Conversion):**\n- **Month 2 (Attraction & Nurture):**\n- **Month 3 (Optimization & Scale):**\n\n## 4. Conversational & Reporting Rhythm\n- WhatsApp / DM SLA:\n- Weekly KPI Review:\n`,
-      portfolioTip: 'This is the centerpiece strategy doc for any Marketing Manager interview—publish it as a clean Notion page or PDF.',
-    },
+      template: `# Living Success Plan & Conservative ROI — EuroTrust Bank
+
+## 1. Hard Cash Savings (CFO Verified)
+- SLA Penalty Reduction: $14,000/mo → $0/mo = **$168,000/yr**
+- Legacy Scheduler License Retired: **$45,000/yr**
+
+## 2. Operational Outcomes (Baseline → Current → Target)
+- Loan Cycle Time: 9.4 days → 2.1 days (Target: < 2.0 days)
+- Audit Trail Coverage: 60% → 100% immutable BPMN logs
+
+## 3. Phase 2 Expansion Gate (Commercial Lending +$180k)
+...`,
+      portfolioTip: 'Pair this sheet with a screenshot of your interactive Health Score Lab configuration.'
+    }
   },
   {
-    week: 10,
-    title: 'Discover RD Station Marketing & MarTech Stack',
-    shortTitle: 'MarTech Stack Lab',
-    subtitle: 'RD Station Free Trial Guide, Global Equivalents (HubSpot, GA4, Meta) & Integration Map',
-    track: 'Tools & Stack',
-    icon: 'layers',
+    week: 15,
+    title: 'QBR Mastery & Renewal Negotiation',
+    shortTitle: 'QBR Mastery & Renewal Negotiation',
+    subtitle: 'Designing & Delivering QBRs, Renewal Playbooks, Objection Handling & Competitive Defense',
+    track: 'Applied Practice',
+    icon: 'dollar',
     accentColor: 'border-t-emerald-500',
     iconBg: 'bg-emerald-50',
-    iconText: 'text-emerald-700',
-    accentHex: '#10B981',
-    primaryCompany: 'RD Station',
+    iconText: 'text-emerald-600',
+    accentHex: '#059669',
+    primaryCompany: 'TestGorilla',
     lessons: [
       {
-        id: 'm10-l1',
-        title: 'Navigating RD Station Marketing & Global Platform Equivalents',
-        readTime: '8 min',
-        summary: 'Learn the universal building blocks shared by RD Station Marketing, HubSpot, ActiveCampaign, Mailchimp, and Brevo—so you can master any tool fast.',
+        id: 'w15-l1',
+        title: 'Designing Executive QBR Decks That Never Bore Sponsors',
+        readTime: '11 min',
+        summary: 'Cut bloated 30-slide decks down to 6 punchy executive slides centered on outcomes, peer benchmarks, risk honesty, and next-quarter bets.',
         sections: [
           {
-            heading: 'Platform Comparison: Learn Concepts Once, Use Any Tool',
+            heading: 'The 6-Slide Executive QBR Blueprint',
             paragraphs: [
-              'Module 10 of the original RD Station course invites learners to launch a hands-on free trial of RD Station Marketing. Whether you practice inside RD Station, HubSpot’s free CRM, or Brevo, every modern marketing automation platform shares the exact same 6 core modules:',
+              'Every additional slide lowers executive attention. Keep your live QBR strictly to 6 visual slides — put raw ticket logs and detailed exports in an appendix sent beforehand.'
             ],
-            table: {
-              headers: ['Core Capability', 'RD Station Marketing', 'Global Equivalents'],
-              rows: [
-                ['Landing Pages & Forms', 'Drag-and-drop LP, Pop-up & WhatsApp button', 'HubSpot, Unbounce, Leadpages, Wix'],
-                ['Email & Segmentation', 'Segmented lists, A/B testing & templates', 'Mailchimp, Brevo, ActiveCampaign, Kit'],
-                ['Automation Workflows', 'Visual triggers, waits, branches & tags', 'HubSpot Workflows, ActiveCampaign, Make/Zapier'],
-                ['Lead Scoring & CRM Sync', 'Fit (A–D) + Interest score → RD CRM', 'HubSpot, Salesforce, Pipedrive'],
-                ['Analytics & Dashboards', 'Funnel conversion, channel ROI reports', 'GA4, Looker Studio, PostHog'],
-                ['AI Copy & Assistants', 'Built-in AI campaign helper', 'HubSpot Breeze, Claude, ChatGPT'],
-              ],
-            },
-          },
+            steps: [
+              { title: 'Slide 1: Executive Summary (TL;DR)', detail: '3 metrics won, 1 honest gap, 2 forward decisions.' },
+              { title: 'Slide 2: Verified ROI & Milestones', detail: 'Baseline vs. Current tied to the customer’s original buying goals.' },
+              { title: 'Slide 3: Adoption & Peer Benchmark', detail: 'Visual comparison showing where they outperform and where headroom sits.' },
+              { title: 'Slide 4: Product Friction & Fixes', detail: 'Candid status of open technical requests with real ship dates.' },
+              { title: 'Slide 5: Strategic Roadmap (Next 90d)', detail: 'Align on upcoming company shifts (M&A, hiring surge, audit).' },
+              { title: 'Slide 6: Agreed Actions & Single Owners', detail: 'Dated commitments locked before leaving the room.' }
+            ]
+          }
         ],
         keyTakeaways: [
-          'Tools change interfaces yearly, but triggers, segments, scoring, and attribution stay universal.',
-          'Practice end-to-end inside a free trial sandbox so you can speak confidently about real UI workflows in interviews.',
+          'If you need 25 slides to prove value, you didn’t distill the story sharply enough.'
         ],
         terms: [
           {
-            term: 'MarTech Stack',
-            definition: 'The connected collection of software tools a marketing team uses to attract, capture, nurture, analyze, and hand off customers.',
-            example: 'WordPress + GA4 + HubSpot/RD Station + Meta Ads + Zapier.',
-          },
+            term: 'Executive Pre-Read',
+            definition: 'A concise 1-page brief emailed 48 hours ahead of a QBR so executives arrive informed and spend the call debating future decisions.',
+            example: 'Eliminates reading backward-looking charts aloud.'
+          }
         ],
         sideNotes: [
           {
-            title: 'RD Station Link',
-            body: 'Explore the original RD Station Marketing platform anytime at rdstation.com or practice the identical workflows inside HubSpot’s free tier.',
+            title: 'Field Tip: Always Close With Decisions',
             kind: 'field-tip',
-          },
-        ],
+            body: 'End every QBR by asking for one specific decision — e.g., greenlighting the pilot integration or locking renewal paperwork timing.'
+          }
+        ]
       },
       {
-        id: 'm10-l2',
-        title: 'UTM Campaign Link Builder (Interactive Lab)',
-        readTime: '7 min',
-        summary: 'Generate spotless, GA4-ready tracking URLs in seconds so every email, ad, and WhatsApp link attributes revenue cleanly.',
+        id: 'w15-l2',
+        title: 'Objection Handling & Competitive Defense Playbooks',
+        readTime: '12 min',
+        summary: 'Respond to "Competitor X offered us 40% cheaper!" with calm switching-cost math, technical parity honesty, and executive confidence.',
         sections: [
           {
-            heading: 'Standardize Links Before Launch Day',
+            heading: 'The LAER Loop for Competitive Objections',
             paragraphs: [
-              'A single missing or capitalized UTM breaks clean reporting across teams. Use the interactive builder below to generate clean URLs ready for LinkedIn, Google Ads, Email, and WhatsApp campaigns.',
-            ],
-          },
-        ],
-        keyTakeaways: [
-          'Store every launched campaign URL inside a single shared UTM sheet.',
-        ],
-        terms: [
-          {
-            term: 'Campaign Taxonomy',
-            definition: 'A standardized naming convention shared by the entire team for UTM tags, email names, ad sets, and CRM tags.',
-            example: 'All channels lowercase with underscores: “q2_launch_lead_magnet”.',
-          },
-        ],
-        sideNotes: [
-          {
-            title: 'Try It Below',
-            body: 'Generate and copy a clean UTM-tagged URL right now using the embedded interactive lab.',
-            kind: 'playbook',
-          },
-        ],
-        embeddedLab: 'utm-builder',
-      },
-      {
-        id: 'm10-l3',
-        title: 'Pre-Launch Campaign QA Checklist',
-        readTime: '6 min',
-        summary: 'Avoid costly broken-link, wrong-audience, and missing-pixel disasters with a 7-point launch checklist.',
-        sections: [
-          {
-            heading: 'Never Hit “Publish” Without Testing Every Link',
-            paragraphs: [
-              'Test your complete user journey like a brand-new customer on your own phone before spending $1 on promotion.',
+              'Never trash-talk competitors — it instantly signals insecurity. Run Listen → Acknowledge → Explore → Respond anchored in true switching costs (re-integration engineering hours, training dip, compliance re-audit).'
             ],
             bullets: [
-              'Submit your own test email through the live form and confirm Thank-You page loads cleanly.',
-              'Verify confirmation email lands in Primary inbox (not Spam) with working links.',
-              'Test WhatsApp button pre-filled text on a real mobile device.',
-              'Confirm GA4 / Meta Pixel conversion events fire once per submit.',
-              'Check CRM record creation, lifecycle stage, and lead owner routing.',
-              'Verify mobile layout readability (thumb buttons, zero clipped text).',
-              'Double-check UTM parameters on every external traffic link.',
-            ],
-          },
+              'Ask: "What specific gap drove you to take their demo?" (Often it’s one missing workflow you already support!).',
+              'Quantify Total Switching Cost: Rebuilding SSO, ATS webhooks, and retraining 40 users frequently wipes out a 25% headline license discount for 18 months.',
+              'Offer Fair Proof: Run a clean feature-by-feature gap comparison instead of vague marketing claims.'
+            ]
+          }
         ],
         keyTakeaways: [
-          'One 5-minute mobile QA test saves thousands in wasted ad clicks.',
+          'Headline license price is rarely the real total cost — surface switching, migration, and retraining risk honestly.'
         ],
         terms: [
           {
-            term: 'Tracking Pixel',
-            definition: 'A small JavaScript snippet (e.g., Meta Pixel or Google Tag) installed on your site to measure conversions and build retargeting audiences.',
-            example: 'Firing a “Lead” event automatically when the Thank-You page opens.',
+            term: 'Switching Cost',
+            definition: 'The combined engineering, migration, retraining, downtime, and compliance audit expense of moving off an embedded platform onto a competitor.',
+            example: 'A $15k cheaper rival tool often costs $65k in hidden HRIS migration work.'
           },
+          {
+            term: 'LAER',
+            definition: 'Objection-handling framework: Listen, Acknowledge, Explore (uncover real root issue), Respond (tailored value/tradeoff).',
+            example: 'Uncovering whether "too expensive" means "budget freeze" or "unused modules."'
+          }
         ],
         sideNotes: [
           {
-            title: 'Real-World Habit',
-            body: 'Top performance marketers run every QA checklist with a teammate before enabling paid ad budgets.',
+            title: 'Warning: Never Trash-Talk Rivals',
             kind: 'warning',
-          },
-        ],
+            body: 'Respecting a competitor’s strengths while clarifying where you uniquely win builds instant executive credibility.'
+          }
+        ]
       },
-    ],
-    caseStudy: {
-      id: 'dm-cs-10',
-      company: 'RD Station',
-      roleTitle: 'Marketing Operations Specialist',
-      title: 'Launching a Zero-Gap End-to-End Campaign Tech Stack',
-      difficulty: 'Intermediate',
-      businessModel: 'All-in-One Marketing Automation & CRM Stack',
-      scenario: [
-        'HomeFlow Solar runs Facebook Lead Ads, collects contacts in random Google Sheets, emails brochures manually every Friday, and has no UTM tags or CRM tracking. Sales loses 40% of leads simply because nobody followed up within 24 hours.',
-      ],
-      metrics: [
-        { label: 'Leads Lost in Sheets', value: '40%', note: 'No CRM automation' },
-        { label: 'Manual Follow-up Delay', value: 'Up to 5 days', note: 'Friday batch emails' },
-        { label: 'UTM Coverage', value: '0%', note: 'Blind ad attribution' },
-      ],
-      stakeholders: [
-        { name: 'Victor Hugo', role: 'Operations Manager', priority: 'Connect ads → automation → CRM cleanly', sentiment: 'Ready to modernize' },
-      ],
-      jdSkillsTested: ['MarTech Stack Architecture', 'CRM Integration', 'UTM Governance', 'Campaign QA'],
-      questions: [
-        'Map the connected tool flow from Facebook Ad click → Landing Page → Instant Email + WhatsApp → CRM Deal.',
-        'Create 3 clean UTM links distinguishing Meta Feed, Instagram Reels, and Email Newsletter.',
-        'List 4 QA tests you must pass before scaling ad spend.',
-      ],
-      idealApproach: [
-        'Eliminate manual CSV uploads completely using native CRM sync (RD Station / HubSpot) or Zapier/Make.',
-        'Trigger instant brochure email + optional WhatsApp greeting in <60 seconds and route high-intent leads directly to Sales.',
-        'Verify live GA4 + Meta Pixel firing on a test phone before enabling daily spend.',
-      ],
-    },
-    assignment: {
-      id: 'dm-as-10',
-      title: 'End-to-End MarTech Stack Blueprint & Launch Checklist',
-      deliverableType: 'Tech Stack Spec',
-      estimatedTime: '40 min',
-      brief: 'Document your complete campaign tech stack—connecting traffic, landing page, WhatsApp, email nurture, CRM, and GA4 analytics—plus a verified QA checklist.',
-      requirements: [
-        'Table listing 6 stack layers, chosen tool (free/low-cost friendly), and exact integration connection.',
-        '3 standardized UTM links built using the Interactive Lab.',
-        'Complete 7-point pre-launch QA checklist signed off.',
-      ],
-      rubric: [
-        'Zero manual spreadsheet bottlenecks.',
-        'Clean, consistent UTM taxonomy.',
-        'Practical, budget-conscious tool choices.',
-      ],
-      template: `# MarTech Stack Blueprint & Launch Checklist\n\n## Connected Tool Map\n| Layer | Chosen Tool | Connects To | Data Passed |\n| --- | --- | --- | --- |\n| Ads / Traffic | | | |\n| Landing Page | | | |\n| Email & Automation | | | |\n| WhatsApp Capture | | | |\n| Sales CRM | | | |\n| Analytics / GA4 | | | |\n\n## Verified UTM Links\n1. \n2. \n3. \n\n## 7-Point Pre-Launch QA\n- [ ] Test form submit & Thank-You page\n- [ ] Primary inbox test\n- [ ] Mobile WhatsApp button test\n- [ ] Pixel / GA4 event check\n- [ ] CRM routing & tags verified\n- [ ] Mobile responsiveness verified\n- [ ] UTMs verified across all ads\n`,
-      portfolioTip: 'Even entry-level roles reward candidates who understand how tools connect cleanly under the hood.',
-    },
-  },
-  {
-    week: 11,
-    title: 'Final Assessment & Certificate of Completion',
-    shortTitle: 'Final Exam & Certificate',
-    subtitle: 'Portfolio Packaging, Career Pathways, Graded Exam & Official Completion Certificate',
-    track: 'Certification',
-    icon: 'award',
-    accentColor: 'border-t-amber-500',
-    iconBg: 'bg-amber-50',
-    iconText: 'text-amber-700',
-    accentHex: '#F59E0B',
-    primaryCompany: 'RD Station',
-    lessons: [
       {
-        id: 'm11-l1',
-        title: 'Turning Your 11 Assignments Into a Hiring-Ready Portfolio',
-        readTime: '7 min',
-        summary: 'Package your buyer personas, channel matrices, landing page specs, nurture flows, SLA docs, and ROI reports into a crisp portfolio that beats generic resumes.',
+        id: 'w15-l3',
+        title: 'Multi-Year Renewal & Discount Guardrails',
+        readTime: '10 min',
+        summary: 'Build structured 3-option renewal tables (Good / Better / Best) giving buyers healthy choice without giving away margin blindly.',
         sections: [
           {
-            heading: 'Show Proof, Not Buzzwords',
+            heading: 'Why 3-Option Proposals Outperform Single Quotes',
             paragraphs: [
-              'Hiring managers skim resumes in 10 seconds—yet spend minutes inspecting real marketing artifacts. Export your finished work from Portfolio Hub as Markdown (.md) and feature your top 4 projects on LinkedIn, GitHub, Notion, or Copyfolio using the Problem → Strategy → Execution → Expected Outcome format.',
-            ],
-            bullets: [
-              'Project 1 (Strategy): Buyer Persona & 90-Day Full-Funnel Plan (Modules 1 & 9).',
-              'Project 2 (Acquisition): Channel Matrix & Keyword/Content Map (Modules 2 & 3).',
-              'Project 3 (Conversion & Automation): Landing Page Spec + 5-Step Email/WhatsApp Flow (Modules 4 & 5).',
-              'Project 4 (Revenue & AI): Smarketing SLA + ROI Diagnostic + AI Prompt Kit (Modules 6, 7 & 8).',
-            ],
-          },
+              'Sending one take-it-or-leave-it renewal quote puts the buyer into a yes/no mindset. Presenting 3 structured options shifts their brain to "which option fits our roadmap best?"'
+            ]
+          }
         ],
         keyTakeaways: [
-          'Quality beats volume: curate 3–4 polished, visual case studies right at the top of your portfolio.',
-          'Always explain the “WHY” behind every choice and tie it back to business revenue.',
+          'Anchor the highest-value multi-year consolidation option alongside a clean 1-year baseline.'
         ],
         terms: [
           {
-            term: 'T-Shaped Marketer',
-            definition: 'Someone with broad working knowledge across all Digital Marketing channels (top bar of the T) plus deep mastery in 1–2 specialties (vertical bar).',
-            example: 'Solid across SEO, Email, and Analytics—deep specialist in Paid Search & CRO.',
-          },
+            term: 'Option Anchoring',
+            definition: 'Structuring proposals with 3 tiers (Baseline 1-Yr, Recommended 2-Yr, Strategic Expansion) to shift negotiation from price rejection toward value fit.',
+            example: 'More buyers choose the balanced middle 2-year option than when offered a single flat quote.'
+          }
         ],
         sideNotes: [
           {
-            title: 'Take Your Final Exam',
-            body: 'Once ready, click Final Exam & Certificate in the left sidebar to pass the 12-question assessment (75%+) and unlock your printable Certificate of Completion!',
+            title: 'Playbook: Lock Notice Cap',
             kind: 'playbook',
-          },
-        ],
-      },
-      {
-        id: 'm11-l2',
-        title: 'Digital Marketing Career Pathways & Next Steps',
-        readTime: '6 min',
-        summary: 'Choose your first specialization track—Growth, Content/SEO, Paid Media, Lifecycle/Email, or MOps—and keep compounding skills.',
-        sections: [
-          {
-            heading: '5 High-Demand Career Tracks After This Course',
-            paragraphs: [
-              'Every module you completed maps directly to real full-time roles in tech, SaaS, e-commerce, and agencies:',
-            ],
-            table: {
-              headers: ['Role Track', 'Modules to Emphasize', 'Core Tools to Practice'],
-              rows: [
-                ['Content & SEO Specialist', 'Modules 2 & 3', 'Semrush, Ahrefs, WordPress, YouTube'],
-                ['Paid Media / Performance', 'Modules 2, 4 & 7', 'Google Ads, Meta Ads, Looker Studio'],
-                ['Lifecycle / Email Marketer', 'Modules 4 & 5', 'RD Station, ActiveCampaign, Klaviyo, Brevo'],
-                ['Marketing Ops / RevOps', 'Modules 6, 7 & 10', 'HubSpot, Salesforce, GA4, Zapier'],
-                ['AI Growth Strategist', 'Modules 8 & 9', 'Claude, ChatGPT, HubSpot AI, Canva'],
-              ],
-            },
-          },
-        ],
-        keyTakeaways: [
-          'Pair this foundation with free hands-on certificates from Google Skillshop (GA4/Ads) and HubSpot Academy.',
-        ],
-        terms: [
-          {
-            term: 'Demand Generation',
-            definition: 'Full-funnel B2B marketing focused on creating awareness and qualified sales pipeline rather than gated lead counts alone.',
-            example: 'Combining educational LinkedIn video, comparison SEO, and ungated ROI calculators.',
-          },
-        ],
-        sideNotes: [
-          {
-            title: 'Congratulations',
-            body: 'Original curriculum curated by RD Station™ — English Mastery Edition built by Kwame Sarpong™. Share your certificate on LinkedIn and tag your journey!',
-            kind: 'field-tip',
-          },
-        ],
-      },
+            body: 'Offering a capped 5% annual renewal uplift inside a 2-year deal wins instant procurement appreciation.'
+          }
+        ]
+      }
     ],
     caseStudy: {
-      id: 'dm-cs-11',
-      company: 'RD Station',
-      roleTitle: 'Digital Marketing Coordinator (Final Loop)',
-      title: 'Capstone Interview: Presenting Your Portfolio in 5 Minutes',
-      difficulty: 'Executive',
-      businessModel: 'Full-Funnel Digital Marketing Career Portfolio',
+      id: 'cs-w15',
+      company: 'TestGorilla',
+      roleTitle: 'Senior Renewal & CS Manager',
+      title: 'Defending a $58k Renewal Against a Rival Offering 35% Off Headline Price',
+      difficulty: 'Advanced',
+      businessModel: 'Annual skills-testing SaaS competing against legacy assessment vendors and lower-cost lightweight quiz tools.',
       scenario: [
-        'In the final round interview, the VP of Marketing says: “Walk me through one project you built from scratch, how you measured success, and what you would optimize in Month 2.”',
+        'PulseMedia ($58k ARR, renewing in 48 days) just emailed saying a lower-cost startup quoted $37k/yr for basic coding & personality quizzes. Their HR team loves TestGorilla’s anti-cheating proctoring and validated question library, yet the new Procurement Manager only sees the $21k line-item gap.'
       ],
       metrics: [
-        { label: 'Presentation Time', value: '5 minutes', note: 'Crisp executive pitch' },
-        { label: 'Portfolio Artifacts', value: '4 projects', note: 'Full-funnel proof' },
+        { label: 'Current ARR', value: '$58,000', note: 'Renewal in 48 days' },
+        { label: 'Rival Quote', value: '$37,000/yr', note: '35% cheaper sticker' },
+        { label: 'Switching Cost Est.', value: '$34,000', note: 'ATS rebuild + training' },
+        { label: 'Cheating Flagged', value: '112 attempts', note: 'Blocked in past 12 mo' }
       ],
       stakeholders: [
-        { name: 'VP of Marketing', role: 'Hiring Manager', priority: 'Hire a structured, data-literate self-starter', sentiment: 'Curiously testing depth' },
+        { name: 'Derek Stone', role: 'Procurement Manager', priority: 'Show cost discipline & lower SaaS invoice', sentiment: 'Transactional' },
+        { name: 'Priya Sharma', role: 'Head of Talent Acquisition', priority: 'Keep anti-cheating validation & ATS stability intact', sentiment: 'Champion' }
       ],
-      jdSkillsTested: ['Portfolio Storytelling', 'Full-Funnel Synthesis', 'Metrics Fluency', 'Self-Awareness'],
+      jdSkillsTested: [
+        'LAER competitive objection handling',
+        'Switching-cost financial modeling',
+        '3-option renewal anchoring (Good/Better/Best)'
+      ],
       questions: [
-        'Summarize your strongest completed module assignment using Problem → Strategy → Execution → Measurement.',
-        'Which T-shaped Digital Marketing specialty excites you most—and why?',
+        'How do you arm Priya internally with a 1-page switching-cost memo for Derek?',
+        'Build a 3-option renewal table bridging Derek’s budget target without dropping TestGorilla’s value.'
       ],
       idealApproach: [
-        'Keep the pitch under 4 minutes, lead with the customer problem and numbers, and proactively name 1 thing you would A/B test next.',
-      ],
+        'Total Year-1 cost of switching = $37k rival + ~$34k rebuild/retraining/bad-hire risk = $71k (MORE expensive than staying!).',
+        'Offer a 2-year Give-Get loyalty option (~$52k/yr) locking capped uplift + free test-library expansion.'
+      ]
     },
     rolePlay: {
-      id: 'dm-rp-11',
-      title: 'Final Digital Marketing Manager Mock Interview',
-      company: 'RD Station',
-      persona: 'Hiring Manager (VP of Marketing)',
-      objective: 'Demonstrate full-funnel mastery, commercial awareness, and humble adaptability in a live interview.',
-      brief: 'Answer the classic final-round question balancing creativity, funnel metrics, and Sales alignment.',
+      id: 'rp-w15',
+      title: 'Competitive Defense Call With Procurement',
+      company: 'TestGorilla',
+      persona: 'Derek Stone, Procurement Manager at PulseMedia',
+      objective: 'Hold price integrity calmly, expose hidden switching costs, and pivot toward a 2-year loyalty option.',
+      brief: 'Derek opens straight to the $21k quote difference on a 48-day renewal clock.',
       steps: [
         {
-          id: 'dm-rp-11-s1',
-          speaker: 'VP of Marketing',
-          role: 'Hiring Manager',
-          message: 'We have great social media followers, yet revenue is flat. If I hire you on Monday, what’s your first priority in Week 1?',
-          contextHint: 'Skip “post more content”—diagnose the funnel leak from traffic to Sales follow-up first.',
+          id: 'rp15-s1',
+          speaker: 'Derek Stone',
+          role: 'Procurement Manager',
+          message: 'I have a competing quote on my desk for $37,000 — $21k cheaper than your renewal. Unless you match $37k by Friday, I’m recommending we switch.',
+          contextHint: 'Run LAER: stay calm, acknowledge his mandate, explore parity differences, and frame total Year-1 switching cost honestly.',
           choices: [
             {
-              label: 'Audit full-funnel conversion, UTMs, follow-up speed & Sales SLA first',
+              label: 'Explore parity + surface real switching cost + offer 2-yr option',
               quality: 'strong',
-              responsePreview: 'Before creating a single new post, I’d audit the path from social visit to closed deal: check GA4 conversion rates, verify UTMs, test landing page friction and WhatsApp/email response speed, and sync with Sales on lead quality. Fixing the biggest conversion leak unlocks immediate revenue from the audience you already have.',
-              feedback: 'Hire-on-the-spot answer! Strategic, analytical, and tied directly to revenue.',
-              customerReaction: 'That’s exactly the mindset we need. Most candidates just pitch new viral content ideas.',
+              responsePreview: 'Totally respect your mandate to audit spend closely. Before assuming apples-to-apples, did their quote include automated proctoring, validated psychometric scoring, and live Greenhouse integration? Last year alone anti-cheating caught 112 flagged assessments for Priya’s team, and rebuilding ATS workflows + retraining recruiters typically costs ~$30k+ in Year 1. While we can’t drop to $37k, we can lock a 2-year loyalty rate at $52k/yr with capped uplift — protecting both your budget and Priya’s hiring integrity.',
+              feedback: 'Textbook competitive defense: zero rival bashing, sharp math, clear Give-Get.',
+              customerReaction: 'Fair point — I hadn’t factored Greenhouse rebuild time or proctoring parity. Send the 2-year option table and let’s loop Priya in tomorrow.'
             },
             {
-              label: 'Launch a paid retargeting ad campaign right away',
-              quality: 'acceptable',
-              responsePreview: 'I’d set up Meta retargeting ads aimed at our followers immediately.',
-              feedback: 'Decent tactical idea, but always audit landing conversion and tracking before spending budget.',
-              customerReaction: 'Retargeting helps—just make sure our checkout page isn’t broken first.',
-            },
-            {
-              label: 'Increase posting to twice per day',
+              label: 'Slash price straight to $37k immediately',
               quality: 'weak',
-              responsePreview: 'I’d double our posting frequency and chase trending audio.',
-              feedback: 'More top-of-funnel noise rarely solves flat revenue when conversion is broken.',
-              customerReaction: 'We already have plenty of followers—we need actual customers.',
-            },
-          ],
-        },
+              responsePreview: 'Okay, let me beg my VP to match $37k so we don’t lose you.',
+              feedback: 'Caving instantly validates that you were overcharging and trains procurement to play the same card every single renewal.',
+              customerReaction: 'Great — since you could drop 35% that fast, what about $32k?'
+            }
+          ]
+        }
       ],
       debriefPoints: [
-        'Senior-sounding answers always diagnose conversion and revenue alignment before proposing more activity.',
-      ],
+        'Anchor comparison on Total Cost of Ownership (license + switching + risk), never sticker price alone.',
+        'Always leave a clean Give-Get trade on the table.'
+      ]
     },
     assignment: {
-      id: 'dm-as-11',
-      title: 'Final Digital Marketing Capstone Portfolio Summary',
-      deliverableType: 'Portfolio Showcase Doc',
-      estimatedTime: '35 min',
-      brief: 'Write your executive Portfolio Introduction and summarize your 4 strongest course projects ready to share on LinkedIn, GitHub, or your personal site.',
+      id: 'assign-w15',
+      title: '6-Slide QBR Outline & 3-Option Renewal Proposal',
+      deliverableType: 'Portfolio Deck Outline + Quote Sheet',
+      estimatedTime: '60 min',
+      brief: 'Create the 6-slide executive QBR structure and a Good/Better/Best 3-option renewal sheet defending PulseMedia against the $37k competitor quote.',
       requirements: [
-        '3-sentence About Me pitch defining your T-shaped marketing strength.',
-        'Summary of 4 completed projects (Problem → Strategy → Deliverable → Metric).',
-        'Link or reflection on completing the Final Certification Exam.',
+        'Include an explicit TCO Switching Cost comparison table.',
+        'Present 3 renewal options with clear Give-Get conditions.',
+        'Draft a 1-page Executive Pre-Read email.'
       ],
       rubric: [
-        'Crisp, confident, jargon-free positioning.',
-        'Every project highlights measurable impact or clear KPI targets.',
-        'Ready to publish publicly.',
+        'Sharp TCO comparison avoiding rival trash-talk',
+        'Structured 6-slide visual economy',
+        'Compelling executive pre-read'
       ],
-      template: `# Digital Marketing Portfolio — [Your Name]\n\n## About Me\n(3 sentences summarizing your strengths & target role)\n\n## Featured Projects\n### 1. Buyer Persona & 90-Day Strategy\n- Problem:\n- Strategy:\n- Deliverable:\n- Target Metric:\n\n### 2. Channel Prioritization & Content/SEO Map\n...\n\n### 3. Landing Page Spec & Email/WhatsApp Automation\n...\n\n### 4. Smarketing SLA, ROI Report & AI Playbook\n...\n\n## Contact & Links\n- LinkedIn:\n- Email:\n`,
-      portfolioTip: 'Export your complete portfolio from Portfolio Hub (.md), attach your Certificate of Completion, and announce your milestone on LinkedIn!',
-    },
+      template: `# 6-Slide QBR & Competitive Renewal Proposal — PulseMedia
+
+## 1. Switching Cost vs. Stay Comparison (Year 1)
+- Stay (Option B — 2-Yr Loyalty): $52,000/yr total
+- Switch (Rival): $37,000 license + $34,000 estimated migration/ATS/training = **$71,000 Yr 1**
+
+## 2. 3-Option Renewal Matrix
+- Option A (1-Yr Standard): $58,000/yr
+- Option B (2-Yr Recommended): $52,000/yr + capped 3% future uplift + bonus library seats
+- Option C (2-Yr Enterprise): $64,000/yr adding custom API webhooks + dedicated TAM hours
+
+## 3. 6-Slide QBR Run-of-Show
+...`,
+      portfolioTip: 'Recruiters hiring Enterprise/Mid-Market CSMs routinely ask for a mock QBR deck — turn this outline straight into a slide deck!'
+    }
   },
+  {
+    week: 16,
+    title: 'CS Communication & AI Tools',
+    shortTitle: 'CS Communication & AI Tools',
+    subtitle: 'Email Mastery, AI Prompt Engineering & CS Platform Configuration',
+    track: 'Applied Practice',
+    icon: 'bot',
+    accentColor: 'border-t-violet-500',
+    iconBg: 'bg-violet-50',
+    iconText: 'text-violet-600',
+    accentHex: '#7c3aed',
+    primaryCompany: 'Teramind',
+    lessons: [
+      {
+        id: 'w16-l1',
+        title: 'Executive Email Mastery: Write Emails Busy VPs Actually Reply To',
+        readTime: '10 min',
+        summary: 'Apply the 125-word rule, subject-line precision, and single-CTA discipline to double reply rates from busy executives and engineers.',
+        sections: [
+          {
+            heading: 'Before vs. After: Rewriting a Weak CS Email',
+            paragraphs: [
+              'Most CS emails bury the real ask inside three paragraphs of throat-clearing. Compare these two versions side by side:'
+            ],
+            codeBlock: {
+              label: 'After: Crisp 68-Word Executive Email',
+              language: 'text',
+              content: `Subject: Decision needed Thu: Kestrel DLP false-positive fix (92% drop)
+
+Hi Sandra,
+
+Quick update: our staging tuning dropped researcher false positives from 1,940/day down to 14/day while keeping clinical IP rules live.
+
+Next step (1 choice):
+- Option A: Promote the tuned policy to US teams Thursday 9 AM ET.
+- Option B: Hold one extra week to inspect logs together.
+
+Reply "A" or "B" and I’ll schedule the exact switch window.
+
+Best,
+[Name]`
+            }
+          }
+        ],
+        keyTakeaways: [
+          'One clear ask per email. If a VP can reply in 3 seconds ("A" or "Yes, Tuesday works"), reply rates triple.'
+        ],
+        terms: [
+          {
+            term: 'Single-CTA Rule',
+            definition: 'Limiting every customer email to one unmistakable action or binary choice so busy readers never defer replying.',
+            example: 'Asking "Reply A or B" beats listing 5 open-ended questions.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Field Tip: Subject Lines Carry Decisions',
+            kind: 'field-tip',
+            body: 'Put the action + deadline right inside the subject line: "Action by Thu: SSO cert expires June 12."'
+          }
+        ]
+      },
+      {
+        id: 'w16-l2',
+        title: 'Advanced AI Prompt Chains for CS Scale',
+        readTime: '11 min',
+        summary: 'Chain multi-step prompts for weekly portfolio digests, objection simulations, and competitive battlecards using real sanitized CS scenarios.',
+        sections: [
+          {
+            heading: 'Using AI as Your Private Role-Play Coach',
+            paragraphs: [
+              'You can practice tough executive calls before walking onto Zoom by turning an AI assistant into a skeptical CFO or angry CISO who grades your responses immediately.'
+            ],
+            codeBlock: {
+              label: 'Copyable Prompt: Interactive Executive Simulator',
+              language: 'prompt',
+              content: `Act as a skeptical VP of Engineering evaluating our renewal in 45 days.
+Your concerns: (1) occasional 429 API limits, (2) 20% budget cut mandate.
+Wait for my reply one turn at a time. Stay realistic and tough — do not accept vague promises.
+After 3 turns, score my performance across Empathy, Commercial Backbone, and Technical Clarity (1-5 each) and show one stronger phrasing rewrite.`
+            }
+          }
+        ],
+        keyTakeaways: [
+          'Practice high-stakes conversations live with an AI sparring partner before every big renewal call.'
+        ],
+        terms: [
+          {
+            term: 'Prompt Chaining',
+            definition: 'Breaking a complex task into sequential prompts (e.g., Extract Facts → Identify Risks → Draft Email) so accuracy stays dramatically higher.',
+            example: 'Never ask one giant prompt to analyze raw logs AND write a board slide simultaneously.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Playbook: Role-Play Before Interviews',
+            kind: 'playbook',
+            body: 'Paste the exact job description into that sparring prompt to simulate realistic panel objections!'
+          }
+        ]
+      },
+      {
+        id: 'w16-l3',
+        title: 'Configuring CS Platform Triggers, Views & Automated Emails',
+        readTime: '11 min',
+        summary: 'Design clean trigger-action automation rules inside HubSpot/Zendesk/CSPs without accidentally spamming VIP enterprise buyers.',
+        sections: [
+          {
+            heading: 'Automation Safety Rules (Never Spam a $200k Buyer)',
+            paragraphs: [
+              'Before turning on any automated lifecycle email sequence, add three mandatory suppression filters: Open P1/P2 Ticket, Active Red Override, and Recent Exec Meeting (<7 days).'
+            ]
+          }
+        ],
+        keyTakeaways: [
+          'Nothing ruins credibility faster than an automated "Hope you’re loving our product!" email arriving during an active P1 outage.'
+        ],
+        terms: [
+          {
+            term: 'Suppression Rule',
+            definition: 'An automated exclusion filter pausing cheerful/marketing outreach whenever an account faces open outages, overdue billing, or Red health.',
+            example: 'Pause NPS surveys immediately whenever open P1 tickets > 0.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Warning: Always Test on Seed Contacts',
+            kind: 'warning',
+            body: 'Run every automated email rule against internal test accounts first to catch broken {{first_name}} merge tags.'
+          }
+        ]
+      }
+    ],
+    caseStudy: {
+      id: 'cs-w16',
+      company: 'Teramind',
+      roleTitle: 'Customer Communication & AI Enablement Lead',
+      title: 'Overhauling Automated Lifecycle Messaging After an Embarrassing P1 NPS Blast',
+      difficulty: 'Intermediate',
+      businessModel: 'Enterprise security software where trust, precision, and zero tone-deaf outreach matter deeply to CISOs and IT Directors.',
+      scenario: [
+        'Last Friday, while three major accounts ($420k combined ARR) struggled through an active agent update outage, an automated HubSpot workflow fired a cheerful "Love Teramind? Leave us a G2 review for a $25 gift card!" email straight to their CISOs.',
+        'Your VP asks you to design safe suppression rules, draft an immediate executive apology note, and build an AI-assisted review checklist preventing tone-deaf automation forever.'
+      ],
+      metrics: [
+        { label: 'Impacted ARR', value: '$420,000', note: '3 Enterprise CISOs hit' },
+        { label: 'Root Cause', value: 'Missing filter', note: 'No Zendesk P1 suppression' },
+        { label: 'Fix Priority', value: 'Immediate', note: 'Apology + rule overhaul' }
+      ],
+      stakeholders: [
+        { name: 'Impacted CISOs (3)', role: 'Enterprise Security Buyers', priority: 'Want proof vendor monitors their actual operational status', sentiment: 'Irritated' },
+        { name: 'Marketing Ops', role: 'Lifecycle Campaign Owner', priority: 'Keep G2 review campaign active for healthy accounts', sentiment: 'Cooperative' }
+      ],
+      jdSkillsTested: [
+        'Cross-tool automation suppression governance',
+        'Crisp executive apology writing (<100 words)',
+        'AI-assisted messaging QA'
+      ],
+      questions: [
+        'Draft the <100-word human apology email to the affected CISOs without blaming Marketing.',
+        'Specify 5 mandatory suppression filters every future automated CS/Marketing email must pass.'
+      ],
+      idealApproach: [
+        'Own the mistake cleanly in 2 sentences, confirm suppression is already fixed, and give the concrete ETA for their P1 patch.',
+        'Enforce global suppression filters: Open P1/P2 Ticket, Health = Red, Active Escalation Tag, Renewal Notice Open, Recent Exec Touch <7d.'
+      ]
+    },
+    rolePlay: {
+      id: 'rp-w16',
+      title: 'Aligning Marketing Ops to Install Global CS Suppression Gates',
+      company: 'Teramind',
+      persona: 'Chloe Park, Marketing Ops Manager',
+      objective: 'Install mandatory HubSpot + Zendesk suppression filters collaboratively without stifling healthy advocacy campaigns.',
+      brief: 'Chloe worries extra suppression lists will hurt her quarterly G2 review target.',
+      steps: [
+        {
+          id: 'rp16-s1',
+          speaker: 'Chloe Park',
+          role: 'Marketing Ops Manager',
+          message: 'If CS keeps blocking our outreach lists every time someone files a ticket, I’ll miss my Q3 G2 review quota. Why can’t we just keep emailing the whole customer base?',
+          contextHint: 'Show her how excluding angry P1 accounts actually INCREASES her review conversion & average star rating!',
+          choices: [
+            {
+              label: 'Align around rating protection + narrow strictly to P1/P2 & Red',
+              quality: 'strong',
+              responsePreview: 'Totally fair — I don’t want to shrink your healthy pool either. That’s why we only suppress active P1/P2 outages and Red accounts — usually under 5% of the base. Filtering those out actually boosts your G2 rating AND protects $420k of renewals from 1-star retaliation reviews.',
+              feedback: 'Wins instant allyship by connecting CS guardrails directly to Marketing’s own KPI (star rating & conversion!).',
+              customerReaction: 'Oh, only P1/P2 and Red? That makes total sense — and avoids 1-star blowups too. Let’s build the live Zendesk sync filter today.'
+            },
+            {
+              label: 'Escalate to remove Marketing access to customers',
+              quality: 'weak',
+              responsePreview: 'We need CS to approve every single Marketing email manually from now on.',
+              feedback: 'Manual bottlenecks create friction and don’t scale.',
+              customerReaction: 'That’ll delay every campaign by two weeks!'
+            }
+          ]
+        }
+      ],
+      debriefPoints: [
+        'Frame suppression rules as protecting both retention AND Marketing’s review scores.',
+        'Keep gates automated and surgical (P1/P2 & Red) instead of manual approvals.'
+      ]
+    },
+    assignment: {
+      id: 'assign-w16',
+      title: 'Executive Email Library & Automation Suppression SOP',
+      deliverableType: 'Portfolio Email + Automation Pack',
+      estimatedTime: '45 min',
+      brief: 'Build a reusable library of 3 sub-125-word executive emails (Outage Apology, Kickoff Recap, Renewal T-90) plus a 5-rule Global Automation Suppression SOP.',
+      requirements: [
+        'Every email strictly under 125 words with one clear single CTA.',
+        'Include 5 explicit cross-tool suppression rules (HubSpot / Zendesk / CSP).'
+      ],
+      rubric: [
+        'Zero corporate filler or throat-clearing',
+        'Human, accountable tone during apology',
+        'Practical suppression triggers easy for Ops to build'
+      ],
+      template: `# Executive Email Library & Suppression SOP
+
+## 1. Global Suppression Filters
+- [ ] Open Zendesk P1 or P2 ticket > 0
+- [ ] Account Health Score = Red / Override active
+- [ ] Renewal Opt-out / Legal negotiation open
+- [ ] Executive sponsor call within past 7 days
+- [ ] Active onboarding Day < 30 (hold G2/NPS asks)
+
+## 2. Three Executive Emails (<125 words each)
+- Email A: P1 Automation Apology
+- Email B: Post-Kickoff Recap
+- Email C: T-90 Renewal Preview`,
+      portfolioTip: 'Short, punchy writing stands out immediately in hiring manager inboxes and take-home screens.'
+    }
+  },
+  {
+    week: 17,
+    title: 'Role Play Mastery & Portfolio Building',
+    shortTitle: 'Role Play Mastery & Portfolio Building',
+    subtitle: 'Onboarding, Difficult Conversations, Executive Presence, Competitive Defense & Career Portfolio',
+    track: 'Capstone',
+    icon: 'trophy',
+    accentColor: 'border-t-rose-500',
+    iconBg: 'bg-rose-50',
+    iconText: 'text-rose-600',
+    accentHex: '#e11d48',
+    primaryCompany: 'PostHog',
+    lessons: [
+      {
+        id: 'w17-l1',
+        title: 'Assembling a Hiring-Manager-Stopping CS Portfolio',
+        readTime: '11 min',
+        summary: 'Curate your top 4–5 completed artifacts from Weeks 1–16 into a clean Notion or PDF portfolio you can drop straight into applications and interview loops.',
+        sections: [
+          {
+            heading: 'What Actually Gets You Hired Faster Than a Resume',
+            paragraphs: [
+              'Hundreds of applicants claim "passionate customer advocate." Almost zero applicants attach a clean, tailored 4-artifact Technical CS Portfolio showing an actual Mutual Success Plan, weighted Health Score model, API/SQL debugging runbook, and 1-page Executive QBR brief.'
+            ],
+            bullets: [
+              'Artifact 1: 30-60-90 Day Mutual Success Plan (Week 2 — HubSpot)',
+              'Artifact 2: Weighted Health Score & Red Override Spec (Week 4 — Canonical)',
+              'Artifact 3: Technical API / SQL Troubleshooting Runbook (Weeks 10 / 13 — PostHog)',
+              'Artifact 4: 6-Slide Executive QBR & TCO Renewal Proposal (Weeks 6 / 15 — TestGorilla)',
+              'Artifact 5: AI-Assisted CS Automation Workflow + Prompts (Week 11)'
+            ]
+          }
+        ],
+        keyTakeaways: [
+          'Use the Portfolio Hub in this app to review, polish, and export all 17 saved assignments as a single crisp Markdown portfolio.'
+        ],
+        terms: [
+          {
+            term: 'Proof-of-Work Portfolio',
+            definition: 'Public, sanitized operational templates and fictional company case studies demonstrating exact day-one job mastery.',
+            example: 'Never include real confidential customer data — use realistic fictionalized scenarios like PayFlow or EuroTrust.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Field Tip: Send a 2-Minute Loom Tour',
+            kind: 'field-tip',
+            body: 'Drop a link to your exported portfolio plus a sharp 2-minute Loom walkthrough straight inside cold applications to hiring managers.'
+          }
+        ]
+      },
+      {
+        id: 'w17-l2',
+        title: 'Acing the Panel Mock Call & Executive Presence',
+        readTime: '10 min',
+        summary: 'Prepare for live SaaS mock kickoff, mock QBR, and difficult-conversation panel loops with calm pacing and disciplined discovery.',
+        sections: [
+          {
+            heading: 'The 5 Scoring Criteria on Every Mock Panel Call',
+            paragraphs: [
+              'Whether interviewing at HubSpot, PostHog, Camunda, or Canonical, hiring panels grade mock role-play calls along nearly identical dimensions: Preparation & Hypothesis, Discovery Depth, Technical Credibility, Executive Control (time/agenda), and Dated Next Steps.'
+            ]
+          }
+        ],
+        keyTakeaways: [
+          'Always verify the clock at Minute 20, confirm 3 concrete next steps with owners, and send a mock follow-up email within 2 hours of finishing the interview.'
+        ],
+        terms: [
+          {
+            term: 'Executive Presence',
+            definition: 'Projecting calm preparedness, concise clarity, structured listening, and willingness to push back respectfully under pressure.',
+            example: 'Slowing your speaking cadence during an objection rather than rambling nervously.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Playbook: The Post-Interview Recap',
+            kind: 'playbook',
+            body: 'After a mock panel call, send the exact follow-up email you would send a real VP — hiring managers LOVE that closing touch.'
+          }
+        ]
+      },
+      {
+        id: 'w17-l3',
+        title: 'Your Final Capstone Strategy: Landing the Offer',
+        readTime: '9 min',
+        summary: 'Execute a targeted outbound application sprint matching your strongest portfolio spikes to top SaaS hiring teams.',
+        sections: [
+          {
+            heading: 'Quality Over Spray-and-Pray',
+            paragraphs: [
+              'Instead of firing 200 generic resumes into job portals, spend 45 minutes tailoring one portfolio brief to each top-10 target company (PostHog, HubSpot, Camunda, Canonical, TestGorilla, Teramind) and message the CS hiring manager directly with one insight about their onboarding or technical stack.'
+            ]
+          }
+        ],
+        keyTakeaways: [
+          'Tailoring a single 1-page First-90-Day plan for your dream company beats 50 generic applications.'
+        ],
+        terms: [
+          {
+            term: '30-60-90 First-Role Plan',
+            definition: 'A 1-page onboarding plan showing a hiring manager how you will Learn (Day 30), Execute (Day 60), and Compound/Improve Playbooks (Day 90).',
+            example: 'Shows immediate readiness and minimal ramp time.'
+          }
+        ],
+        sideNotes: [
+          {
+            title: 'Congratulations — Export Your Portfolio!',
+            kind: 'field-tip',
+            body: 'Head over to the Portfolio Hub in the sidebar once you finish your capstone to download your complete Markdown portfolio bundle.'
+          }
+        ]
+      }
+    ],
+    caseStudy: {
+      id: 'cs-w17',
+      company: 'PostHog',
+      roleTitle: 'Final Capstone — Technical CSM Panel Loop',
+      title: 'The Full-Cycle Panel: Kickoff + Technical Outage + Executive Renewal Defense',
+      difficulty: 'Executive',
+      businessModel: 'Capstone synthesis uniting commercial storytelling, API/SQL debugging, health modeling, AI workflows, and executive presence across modern developer SaaS.',
+      scenario: [
+        'You have reached the final executive panel round for a Senior Technical CSM role ($140k–$165k OTE + equity). You have 45 minutes with a VP of CS, a Staff Solutions Engineer, and an AE.',
+        'Your prompt: inherit a $120k developer account (StackMetrics) experiencing (1) onboarding stalls after an incomplete SSO launch, (2) a sudden spike in HTTP 429 ingestion errors, and (3) a skeptical CFO asking why renewal shouldn’t drop to a free open-source self-host.'
+      ],
+      metrics: [
+        { label: 'Target Account ARR', value: '$120,000', note: 'Final panel case' },
+        { label: 'SSO Launch Status', value: 'Stalled (Day 38)', note: 'Entity ID mismatch' },
+        { label: 'API Status Code', value: 'HTTP 429', note: 'Burst cron traffic' },
+        { label: 'CFO Proposal', value: 'Free Self-Host?', note: 'Hidden SRE cost trap' }
+      ],
+      stakeholders: [
+        { name: 'VP of Customer Success', role: 'Hiring Manager', priority: 'Tests structured leadership, GRR/NRR judgment & calm pacing', sentiment: 'Evaluating' },
+        { name: 'Staff Solutions Engineer', role: 'Technical Panelist', priority: 'Tests real API/SSO/429 diagnosis without bluffing', sentiment: 'Evaluating' },
+        { name: 'Enterprise AE', role: 'Commercial Panelist', priority: 'Tests Sales-CS alliance & expansion/renewal maturity', sentiment: 'Evaluating' }
+      ],
+      jdSkillsTested: [
+        'Full-cycle CS + TCS mastery across Weeks 1–16',
+        'Calm executive presence across mixed technical/commercial panel',
+        'Honest total-cost comparison (managed SaaS vs. self-host SRE labor)',
+        'Crisp 30-day action plan & follow-up ownership'
+      ],
+      questions: [
+        'How do you sequence your 45-minute panel presentation so every persona hears their exact top priority addressed?',
+        'How do you explain the hidden SRE/hosting/maintenance cost of "free self-hosting" respectfully to the CFO?',
+        'What concrete technical checks close the SSO stall and HTTP 429 loop inside 72 hours?'
+      ],
+      idealApproach: [
+        'Open with a 2-minute Executive TL;DR: stabilize technical trust in 72 hrs (SSO Entity ID + /batch/ backoff) → prove ROI against self-host maintenance TCO → confirm multi-year managed renewal.',
+        'Self-host TCO math: running ClickHouse/Kafka/backups/upgrades internally consumes ~0.5 FTE senior SRE (~$90k–$110k/yr labor) plus AWS compute — erasing "free" savings immediately.'
+      ]
+    },
+    rolePlay: {
+      id: 'rp-w17',
+      title: 'Final Capstone Panel Question: "Why Not Self-Host for Free?"',
+      company: 'PostHog',
+      persona: 'Panel VP of CS & Skeptical CFO',
+      objective: 'Synthesize technical honesty, calm pacing, and sharp TCO business logic in one cohesive capstone answer.',
+      brief: 'Minute 31 of your final panel interview. The interviewer leans back and fires the hardest objection.',
+      steps: [
+        {
+          id: 'rp17-s1',
+          speaker: 'Hiring Panel (CFO Persona)',
+          role: 'Final Round Evaluator',
+          message: 'Your open-source edition is free on GitHub. Why should I sign a $120,000 managed SaaS renewal instead of telling two of my engineers to self-host it next weekend?',
+          contextHint: 'Acknowledge the legitimate open-source option cleanly, then unpack real SRE labor + scaling/upgrade TCO and offer a technical sizing review.',
+          choices: [
+            {
+              label: 'Validate open-source + quantify realistic SRE/infra TCO',
+              quality: 'strong',
+              responsePreview: 'Great question — our open-source codebase is genuinely free, and if a team wants full DIY control, that’s a valid path. The decision comes down to total cost of ownership: at your event volume, maintaining HA ClickHouse/Postgres, upgrades, security patches, and AWS storage reliably consumes roughly half an SRE (~$90k–$110k/yr loaded) plus ~$25k+ infra — and pulls engineers off your core product roadmap. Happy to walk through a neutral TCO worksheet with your VP of Engineering so you choose the lowest real cost.',
+              feedback: 'Outstanding capstone response: confident, honest, respectful of open-source roots, and grounded in sharp engineering + financial realism.',
+              customerReaction: 'That is the cleanest, least defensive answer we’ve heard in this hiring loop. Welcome aboard!'
+            },
+            {
+              label: 'Claim the open-source version is basically broken',
+              quality: 'weak',
+              responsePreview: 'The open-source version is really buggy and lacks support — nobody serious actually succeeds self-hosting it.',
+              feedback: 'Attacking your own company’s open-source product destroys instant credibility with developer-first panels like PostHog or Canonical.',
+              customerReaction: 'Wait — I thought your company prided itself on open-source transparency?'
+            }
+          ]
+        }
+      ],
+      debriefPoints: [
+        'Respect open-source strengths while illuminating true infra + SRE maintenance TCO.',
+        'Close every loop with a neutral worksheet or verifiable technical plan — never hype.'
+      ]
+    },
+    assignment: {
+      id: 'assign-w17',
+      title: 'Final Capstone CS Portfolio & 30-60-90 First-Role Plan',
+      deliverableType: 'Capstone Career Package',
+      estimatedTime: '90 min',
+      brief: 'Finalize your job-ready CS Portfolio executive summary and write a tailored 30-60-90 Day Plan for your #1 target company (PostHog, HubSpot, Camunda, Canonical, TestGorilla, or Teramind).',
+      requirements: [
+        'Include links/summaries to your 4 strongest completed artifacts from Weeks 1–16.',
+        'Detail Learn (Days 1–30), Execute (Days 31–60), and Scale/Improve (Days 61–90) goals for your target role.',
+        'Include a 100-word direct outreach note to the hiring manager.'
+      ],
+      rubric: [
+        'Tailored specifically to the target SaaS company’s real business model',
+        'Blends technical credibility with commercial NRR/GRR fluency',
+        'Ready to export from Portfolio Hub and share immediately'
+      ],
+      template: `# Final Capstone: Technical CS Portfolio & 30-60-90 Plan
+
+## Target Company & Role
+- Company: [e.g., PostHog / HubSpot / Camunda / Canonical / TestGorilla]
+- Role: Technical Customer Success Manager
+
+## Top 4 Highlighted Portfolio Artifacts
+1. 30-60-90 Mutual Success Plan (Week 2)
+2. Weighted Health Score & Red Override Model (Week 4)
+3. API / SQL Troubleshooting Runbook (Weeks 10 & 13)
+4. 6-Slide QBR & TCO Renewal Proposal (Weeks 6 & 15)
+
+## First 90 Days in Role
+- Days 1–30 (Learn): Shadow 10 calls, audit top 15 accounts, complete product/API labs
+- Days 31–60 (Execute): Own active onboarding & renewal reviews; ship 1 VoC memo
+- Days 61–90 (Compound): Build 1 reusable AI/health automation saving team hours
+
+## Direct Hiring Manager Note (<100 words)
+...`,
+      portfolioTip: 'Click "Portfolio Hub" in the left navigation to export your entire finished 17-week TCS Portfolio as a clean Markdown file!'
+    }
+  }
 ];

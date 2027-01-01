@@ -151,7 +151,7 @@ export function WeekView({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              All 11 modules
+              All 17 weeks
             </button>
 
             <div className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export function WeekView({
                   onClick={() => onNavigate({ view: 'week', week: prevWeek.week, tab: 'lessons' })}
                   className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
                 >
-                  Module {prevWeek.week}
+                  Week {prevWeek.week}
                 </button>
               )}
               {nextWeek && (
@@ -170,7 +170,7 @@ export function WeekView({
                   onClick={() => onNavigate({ view: 'week', week: nextWeek.week, tab: 'lessons' })}
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
                 >
-                  Module {nextWeek.week}
+                  Week {nextWeek.week}
                   <ArrowRight className="h-3 w-3" />
                 </button>
               )}
@@ -183,7 +183,7 @@ export function WeekView({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-slate-500 tabular-nums">
-                Module {week.week} · {week.track} · Featuring {week.primaryCompany}
+                Week {week.week} · {week.track} · Featuring {week.primaryCompany}
               </p>
               <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 lg:text-3xl">
                 {week.title}

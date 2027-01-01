@@ -1,25 +1,22 @@
 export type CourseTrack =
   | 'Foundations'
-  | 'Attraction'
-  | 'Conversion'
-  | 'Relationship'
-  | 'Revenue'
-  | 'Analytics'
-  | 'AI & Future'
+  | 'Core Skills'
+  | 'Growth'
   | 'Strategy'
-  | 'Tools & Stack'
-  | 'Certification';
+  | 'Technical'
+  | 'Career'
+  | 'Applied Practice'
+  | 'Capstone';
 
 export type CompanyName =
-  | 'RD Station'
+  | 'PostHog'
   | 'HubSpot'
-  | 'Semrush'
-  | 'Unbounce'
-  | 'ActiveCampaign'
-  | 'Google Analytics'
-  | 'Meta & AI Stack';
+  | 'Camunda'
+  | 'Canonical'
+  | 'TestGorilla'
+  | 'Teramind';
 
-export type LabId = 'funnel-roi' | 'lead-scoring' | 'channel-matrix' | 'utm-builder';
+export type LabId = 'health-score' | 'metrics' | 'api-explorer' | 'equity';
 
 export interface InlineTerm {
   term: string;
@@ -124,16 +121,22 @@ export interface Assignment {
 
 export type IconKey =
   | 'compass'
-  | 'megaphone'
-  | 'pen'
-  | 'target'
-  | 'mail'
+  | 'rocket'
+  | 'users'
+  | 'heart'
+  | 'alert'
+  | 'trending'
   | 'handshake'
+  | 'crown'
   | 'chart'
+  | 'code'
+  | 'wrench'
+  | 'graduation'
+  | 'lifebuoy'
+  | 'clipboard'
+  | 'dollar'
   | 'bot'
-  | 'map'
-  | 'layers'
-  | 'award';
+  | 'trophy';
 
 export interface WeekModule {
   week: number;
@@ -142,7 +145,7 @@ export interface WeekModule {
   subtitle: string;
   track: CourseTrack;
   icon: IconKey;
-  accentColor: string;
+  accentColor: string; // Tailwind top border & icon styling token
   iconBg: string;
   iconText: string;
   accentHex: string;
@@ -162,13 +165,6 @@ export interface AssignmentSubmission {
   updatedAt: string;
 }
 
-export interface CertificateState {
-  learnerName: string;
-  bestScore: number;
-  passed: boolean;
-  completedAt?: string;
-}
-
 export interface CourseProgressState {
   completedLessons: string[];
   watchedVideos: string[];
@@ -177,7 +173,6 @@ export interface CourseProgressState {
   completedRolePlays: string[];
   rolePlayNotes: Record<string, string>;
   assignments: Record<string, AssignmentSubmission>;
-  certificate: CertificateState;
   lastVisitedWeek: number;
   lastVisitedLessonId?: string;
 }

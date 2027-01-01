@@ -47,7 +47,7 @@ export function VideosPanel({
         <div className="flex flex-wrap items-start justify-between gap-4 p-5 lg:p-6">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-indigo-600">
-              Module {weekNumber} · {activeVideo.topic} · {activeVideo.channel}
+              Week {weekNumber} · {activeVideo.topic} · {activeVideo.channel}
             </p>
             <h2 className="mt-1 font-display text-xl font-bold text-slate-900">
               {activeVideo.title}
