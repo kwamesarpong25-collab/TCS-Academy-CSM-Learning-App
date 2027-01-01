@@ -4,7 +4,7 @@
 
 **TCS Academy** is a self-paced, portfolio-driven **17-week Technical Customer Success (CS & TCS) learning platform** and installable Progressive Web App (PWA). Built around real-world scenarios from leading SaaS companies, it bridges both the **commercial/strategic** side and the **technical/operational** side of Customer Success so you can learn practically, practice in interactive labs, and graduate with a tangible portfolio for job interviews.
 
-**Live App:** [Open TCS Academy](https://ais-pre-msp42xhvlmffrblfkjfes6-718990048702.europe-west2.run.app)
+**Live App:** [Open TCS Academy](https://tcs-academy.ai.studio)
 
 ---
 
