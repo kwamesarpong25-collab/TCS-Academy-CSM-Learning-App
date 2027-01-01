@@ -1,9 +1,10 @@
 import {
+  Award,
   Briefcase,
   FileText,
   FlaskConical,
-  GraduationCap,
   LayoutGrid,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { ALL_WEEKS, TOTAL_LESSONS } from '../data/curriculum';
@@ -16,7 +17,8 @@ export type ActiveRoute =
   | { view: 'dashboard' }
   | { view: 'week'; week: number; tab?: 'lessons' | 'videos' | 'case-study' | 'role-play' | 'assignment'; lessonId?: string }
   | { view: 'portfolio' }
-  | { view: 'labs' };
+  | { view: 'labs' }
+  | { view: 'certificate' };
 
 interface SidebarProps {
   route: ActiveRoute;
@@ -44,7 +46,7 @@ export function Sidebar({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0F1322] text-slate-200">
+    <div className="flex h-full flex-col bg-[#0B1620] text-slate-200">
       {/* Brand header */}
       <div className="flex items-center justify-between px-5 py-5">
         <button
@@ -52,14 +54,14 @@ export function Sidebar({
           onClick={() => handleSelect({ view: 'readme' })}
           className="flex items-center gap-3 text-left cursor-pointer"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm">
+            <TrendingUp className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate font-display text-base font-bold tracking-tight text-white">
-              TCS Academy
+            <p className="truncate font-display text-sm font-bold tracking-tight text-white">
+              Digital Marketing Academy™
             </p>
-            <p className="truncate text-xs text-slate-400">Technical CS Mastery</p>
+            <p className="truncate text-[11px] text-emerald-300/90">RD Station English Edition</p>
           </div>
         </button>
         <button
@@ -76,11 +78,11 @@ export function Sidebar({
       <div className="border-y border-slate-800/80 px-5 py-4">
         <div className="flex items-center justify-between text-xs tabular-nums">
           <span className="font-medium text-slate-300">Course Progress</span>
-          <span className="font-semibold text-indigo-400">{pct}%</span>
+          <span className="font-semibold text-emerald-400">{pct}%</span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
           <div
-            className="h-full rounded-full bg-indigo-500 transition-all duration-300"
+            className="h-full rounded-full bg-emerald-500 transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -119,6 +121,13 @@ export function Sidebar({
             meta: '4 tools',
             onClick: () => handleSelect({ view: 'labs' }),
           },
+          {
+            label: 'Exam & Certificate',
+            icon: Award,
+            active: route.view === 'certificate',
+            meta: progress.certificate.passed ? 'Earned' : 'Quiz',
+            onClick: () => handleSelect({ view: 'certificate' }),
+          },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -128,12 +137,12 @@ export function Sidebar({
               onClick={item.onClick}
               className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                 item.active
-                  ? 'bg-indigo-600/20 text-white'
+                  ? 'bg-emerald-500/20 text-white'
                   : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
               }`}
             >
               <span className="flex items-center gap-2.5 truncate">
-                <Icon className={`h-4 w-4 shrink-0 ${item.active ? 'text-indigo-400' : 'text-slate-400'}`} />
+                <Icon className={`h-4 w-4 shrink-0 ${item.active ? 'text-emerald-400' : 'text-slate-400'}`} />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.meta && (
@@ -149,8 +158,8 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* 17-Week list */}
-      <nav className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Course weeks">
+      {/* 11-Module list */}
+      <nav className="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Course modules">
         {ALL_WEEKS.map((week) => {
           const weekDone = week.lessons.filter((l) => progress.completedLessons.includes(l.id)).length;
           const isActive = route.view === 'week' && route.week === week.week;
@@ -170,7 +179,7 @@ export function Sidebar({
               <div
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   isActive
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-emerald-600 text-white'
                     : allDone
                     ? 'bg-emerald-500/20 text-emerald-400'
                     : 'bg-slate-800/90 text-slate-300 group-hover:bg-slate-700'
@@ -191,22 +200,20 @@ export function Sidebar({
         })}
       </nav>
 
-      {/* Creator attribution */}
-      <div className="border-t border-slate-800/80 px-5 py-3 text-[11px] text-slate-400">
-        <p className="font-medium text-slate-300">Built by Kwame Sarpong™</p>
-        <p className="mt-0.5">© 2026 All rights reserved</p>
+      {/* Trademark & Creator attribution */}
+      <div className="border-t border-slate-800/80 px-5 py-3 text-[11px] leading-snug text-slate-400">
+        <p className="font-medium text-slate-200">Original Course: RD Station™</p>
+        <p className="mt-0.5">English App by Kwame Sarpong™</p>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop persistent sidebar */}
-      <aside className="hidden h-screen w-[280px] shrink-0 border-r border-slate-800 lg:sticky lg:top-0 lg:block">
+      <aside className="hidden h-screen w-[285px] shrink-0 border-r border-slate-800 lg:sticky lg:top-0 lg:block">
         {sidebarContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div

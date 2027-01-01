@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AssignmentStatus,
-  AssignmentSubmission,
-  CourseProgressState,
-} from '../types/course';
 import { ALL_WEEKS } from '../data/curriculum';
+import { AssignmentStatus, CertificateState, CourseProgressState } from '../types/course';
 
-const STORAGE_KEY = 'tcs_academy_progress_v1';
+const STORAGE_KEY = 'dm-academy-progress-v1';
+
+const DEFAULT_CERT: CertificateState = {
+  learnerName: '',
+  bestScore: 0,
+  passed: false,
+};
 
 const DEFAULT_STATE: CourseProgressState = {
   completedLessons: [],
@@ -16,13 +18,14 @@ const DEFAULT_STATE: CourseProgressState = {
   completedRolePlays: [],
   rolePlayNotes: {},
   assignments: {},
+  certificate: DEFAULT_CERT,
   lastVisitedWeek: 1,
-  lastVisitedLessonId: 'w1-l1',
+  lastVisitedLessonId: 'm1-l1',
 };
 
 function loadInitialState(): CourseProgressState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<CourseProgressState>;
     return {
@@ -33,8 +36,17 @@ function loadInitialState(): CourseProgressState {
       completedRolePlays: Array.isArray(parsed.completedRolePlays) ? parsed.completedRolePlays : [],
       rolePlayNotes: parsed.rolePlayNotes && typeof parsed.rolePlayNotes === 'object' ? parsed.rolePlayNotes : {},
       assignments: parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {},
+      certificate:
+        parsed.certificate && typeof parsed.certificate === 'object'
+          ? {
+              learnerName: String(parsed.certificate.learnerName ?? ''),
+              bestScore: Number(parsed.certificate.bestScore ?? 0),
+              passed: Boolean(parsed.certificate.passed),
+              completedAt: parsed.certificate.completedAt,
+            }
+          : DEFAULT_CERT,
       lastVisitedWeek: typeof parsed.lastVisitedWeek === 'number' ? parsed.lastVisitedWeek : 1,
-      lastVisitedLessonId: typeof parsed.lastVisitedLessonId === 'string' ? parsed.lastVisitedLessonId : 'w1-l1',
+      lastVisitedLessonId: parsed.lastVisitedLessonId,
     };
   } catch {
     return DEFAULT_STATE;
@@ -42,18 +54,18 @@ function loadInitialState(): CourseProgressState {
 }
 
 export function useCourseProgress() {
-  const [state, setState] = useState<CourseProgressState>(loadInitialState);
+  const [progress, setProgress] = useState<CourseProgressState>(loadInitialState);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch {
-      // Ignore quota errors gracefully
+      // Ignore storage quota errors gracefully
     }
-  }, [state]);
+  }, [progress]);
 
   const toggleLessonComplete = useCallback((lessonId: string) => {
-    setState((prev) => {
+    setProgress((prev) => {
       const exists = prev.completedLessons.includes(lessonId);
       return {
         ...prev,
@@ -65,7 +77,7 @@ export function useCourseProgress() {
   }, []);
 
   const toggleVideoWatched = useCallback((videoId: string) => {
-    setState((prev) => {
+    setProgress((prev) => {
       const exists = prev.watchedVideos.includes(videoId);
       return {
         ...prev,
@@ -77,7 +89,7 @@ export function useCourseProgress() {
   }, []);
 
   const toggleCaseStudyComplete = useCallback((caseStudyId: string) => {
-    setState((prev) => {
+    setProgress((prev) => {
       const exists = prev.completedCaseStudies.includes(caseStudyId);
       return {
         ...prev,
@@ -89,14 +101,14 @@ export function useCourseProgress() {
   }, []);
 
   const saveCaseStudyNotes = useCallback((caseStudyId: string, notes: string) => {
-    setState((prev) => ({
+    setProgress((prev) => ({
       ...prev,
       caseStudyNotes: { ...prev.caseStudyNotes, [caseStudyId]: notes },
     }));
   }, []);
 
   const toggleRolePlayComplete = useCallback((rolePlayId: string) => {
-    setState((prev) => {
+    setProgress((prev) => {
       const exists = prev.completedRolePlays.includes(rolePlayId);
       return {
         ...prev,
@@ -108,7 +120,7 @@ export function useCourseProgress() {
   }, []);
 
   const saveRolePlayNotes = useCallback((rolePlayId: string, notes: string) => {
-    setState((prev) => ({
+    setProgress((prev) => ({
       ...prev,
       rolePlayNotes: { ...prev.rolePlayNotes, [rolePlayId]: notes },
     }));
@@ -117,32 +129,28 @@ export function useCourseProgress() {
   const updateAssignment = useCallback(
     (
       assignmentId: string,
-      patch: Partial<{
-        status: AssignmentStatus;
-        content: string;
-        checkedRubric: number[];
-      }>
+      patch: Partial<{ status: AssignmentStatus; content: string; checkedRubric: number[] }>
     ) => {
-      setState((prev) => {
-        const existing: AssignmentSubmission = prev.assignments[assignmentId] ?? {
-          status: 'not_started',
+      setProgress((prev) => {
+        const current = prev.assignments[assignmentId] ?? {
+          status: 'not_started' as AssignmentStatus,
           content: '',
           checkedRubric: [],
           updatedAt: new Date().toISOString(),
         };
-        const nextContent = patch.content ?? existing.content;
-        let nextStatus = patch.status ?? existing.status;
-        if (patch.content !== undefined && !patch.status && nextStatus === 'not_started' && nextContent.trim().length > 0) {
-          nextStatus = 'in_progress';
-        }
+        const nextStatus: AssignmentStatus =
+          patch.status ??
+          (patch.content && patch.content.trim().length > 0 && current.status === 'not_started'
+            ? 'in_progress'
+            : current.status);
         return {
           ...prev,
           assignments: {
             ...prev.assignments,
             [assignmentId]: {
+              ...current,
+              ...patch,
               status: nextStatus,
-              content: nextContent,
-              checkedRubric: patch.checkedRubric ?? existing.checkedRubric,
               updatedAt: new Date().toISOString(),
             },
           },
@@ -152,21 +160,31 @@ export function useCourseProgress() {
     []
   );
 
+  const updateCertificate = useCallback((patch: Partial<CertificateState>) => {
+    setProgress((prev) => ({
+      ...prev,
+      certificate: {
+        ...prev.certificate,
+        ...patch,
+      },
+    }));
+  }, []);
+
   const setLastVisited = useCallback((week: number, lessonId?: string) => {
-    setState((prev) => ({
+    setProgress((prev) => ({
       ...prev,
       lastVisitedWeek: week,
       lastVisitedLessonId: lessonId ?? prev.lastVisitedLessonId,
     }));
   }, []);
 
-  const importProgressJson = useCallback((rawJson: string): { ok: boolean; error?: string } => {
+  const importProgressJson = useCallback((raw: string): { ok: boolean; error?: string } => {
     try {
-      const parsed = JSON.parse(rawJson) as Partial<CourseProgressState>;
+      const parsed = JSON.parse(raw) as Partial<CourseProgressState>;
       if (!parsed || typeof parsed !== 'object') {
-        return { ok: false, error: 'File does not contain valid backup data.' };
+        return { ok: false, error: 'Invalid backup file format.' };
       }
-      setState({
+      setProgress({
         completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
         watchedVideos: Array.isArray(parsed.watchedVideos) ? parsed.watchedVideos : [],
         completedCaseStudies: Array.isArray(parsed.completedCaseStudies) ? parsed.completedCaseStudies : [],
@@ -174,83 +192,78 @@ export function useCourseProgress() {
         completedRolePlays: Array.isArray(parsed.completedRolePlays) ? parsed.completedRolePlays : [],
         rolePlayNotes: parsed.rolePlayNotes && typeof parsed.rolePlayNotes === 'object' ? parsed.rolePlayNotes : {},
         assignments: parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {},
+        certificate:
+          parsed.certificate && typeof parsed.certificate === 'object'
+            ? {
+                learnerName: String(parsed.certificate.learnerName ?? ''),
+                bestScore: Number(parsed.certificate.bestScore ?? 0),
+                passed: Boolean(parsed.certificate.passed),
+                completedAt: parsed.certificate.completedAt,
+              }
+            : DEFAULT_CERT,
         lastVisitedWeek: typeof parsed.lastVisitedWeek === 'number' ? parsed.lastVisitedWeek : 1,
-        lastVisitedLessonId: typeof parsed.lastVisitedLessonId === 'string' ? parsed.lastVisitedLessonId : 'w1-l1',
+        lastVisitedLessonId: parsed.lastVisitedLessonId,
       });
       return { ok: true };
     } catch {
-      return { ok: false, error: 'Could not parse JSON file.' };
+      return { ok: false, error: 'Could not parse JSON backup file.' };
     }
   }, []);
 
   const resetProgress = useCallback(() => {
-    setState(DEFAULT_STATE);
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
+    setProgress(DEFAULT_STATE);
   }, []);
 
   const buildPortfolioMarkdown = useCallback(() => {
     const lines: string[] = [
-      '# Technical Customer Success Portfolio',
+      '# Digital Marketing Mastery Portfolio',
       '',
-      `Exported from TCS Academy on ${new Date().toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })}`,
+      `Exported: ${new Date().toLocaleDateString()}`,
+      `Completed Lessons: ${progress.completedLessons.length}`,
+      `Original Curriculum: RD Station™ · English Edition built by Kwame Sarpong™`,
       '',
       '---',
       '',
     ];
 
-    let includedCount = 0;
-    for (const week of ALL_WEEKS) {
-      const sub = state.assignments[week.assignment.id];
-      const caseNote = state.caseStudyNotes[week.caseStudy.id];
-      const hasContent = (sub?.content?.trim().length ?? 0) > 0 || (caseNote?.trim().length ?? 0) > 0;
-      if (!hasContent && sub?.status !== 'completed') continue;
+    ALL_WEEKS.forEach((week) => {
+      const sub = progress.assignments[week.assignment.id];
+      const caseNote = progress.caseStudyNotes[week.caseStudy.id];
+      if (!sub?.content?.trim() && !caseNote?.trim()) return;
 
-      includedCount += 1;
-      lines.push(`## Week ${week.week}: ${week.title} (${week.primaryCompany})`);
-      lines.push(`**Deliverable:** ${week.assignment.title} — *${week.assignment.deliverableType}*`);
-      lines.push(`**Status:** ${sub?.status === 'completed' ? 'Completed' : 'In Progress'}`);
+      lines.push(`## Module ${week.week}: ${week.title} (${week.primaryCompany})`);
       lines.push('');
-
       if (sub?.content?.trim()) {
+        lines.push(`### Assignment: ${week.assignment.title}`);
+        lines.push(`Status: ${sub.status.replace('_', ' ')}`);
+        lines.push('');
         lines.push(sub.content.trim());
         lines.push('');
       }
-
       if (caseNote?.trim()) {
-        lines.push(`### Case Study Notes (${week.caseStudy.company})`);
+        lines.push(`### Case Study Notes: ${week.caseStudy.title}`);
+        lines.push('');
         lines.push(caseNote.trim());
         lines.push('');
       }
-
-      lines.push('---', '');
-    }
-
-    if (includedCount === 0) {
-      lines.push(
-        'No saved assignments yet. Open any week in TCS Academy, complete an assignment or case study note, and re-export your portfolio!'
-      );
-    }
+      lines.push('---');
+      lines.push('');
+    });
 
     return lines.join('\n');
-  }, [state]);
+  }, [progress]);
 
-  const completedAssignmentCount = Object.values(state.assignments).filter(
-    (a) => a.status === 'completed'
+  const completedAssignmentCount = ALL_WEEKS.filter(
+    (w) => progress.assignments[w.assignment.id]?.status === 'completed'
   ).length;
-  const startedAssignmentCount = Object.values(state.assignments).filter(
-    (a) => a.status === 'in_progress' || a.status === 'completed' || a.content.trim().length > 0
-  ).length;
+
+  const startedAssignmentCount = ALL_WEEKS.filter((w) => {
+    const sub = progress.assignments[w.assignment.id];
+    return sub && (sub.status === 'in_progress' || sub.status === 'completed' || sub.content.trim().length > 0);
+  }).length;
 
   return {
-    progress: state,
+    progress,
     completedAssignmentCount,
     startedAssignmentCount,
     toggleLessonComplete,
@@ -260,6 +273,7 @@ export function useCourseProgress() {
     toggleRolePlayComplete,
     saveRolePlayNotes,
     updateAssignment,
+    updateCertificate,
     setLastVisited,
     importProgressJson,
     resetProgress,

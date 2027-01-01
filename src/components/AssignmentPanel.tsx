@@ -62,7 +62,7 @@ export function AssignmentPanel({
       <div className="space-y-5 xl:col-span-4">
         <div className="rounded-xl border border-slate-200 bg-white p-6">
           <p className="text-xs font-medium text-indigo-600">
-            Week {weekNumber} Portfolio Deliverable · {assignment.estimatedTime}
+            Module {weekNumber} Portfolio Deliverable · {assignment.estimatedTime}
           </p>
           <h2 className="mt-1.5 font-display text-xl font-bold text-slate-900">
             {assignment.title}

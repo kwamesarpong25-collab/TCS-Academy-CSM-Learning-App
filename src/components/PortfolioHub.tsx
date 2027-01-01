@@ -55,7 +55,7 @@ export function PortfolioHub({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'tcs-academy-portfolio.md';
+    a.download = 'digital-marketing-academy-portfolio.md';
     a.click();
     URL.revokeObjectURL(url);
     showNotice('Exported your saved portfolio as Markdown.');
@@ -66,7 +66,7 @@ export function PortfolioHub({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'tcs-academy-backup.json';
+    a.download = 'digital-marketing-academy-backup.json';
     a.click();
     URL.revokeObjectURL(url);
     showNotice('Downloaded full JSON progress backup.');
@@ -90,7 +90,7 @@ export function PortfolioHub({
         <div>
           <p className="text-xs font-semibold text-indigo-600">Career Proof-of-Work</p>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-slate-900">
-            Your CS Portfolio Hub
+            Your Digital Marketing Portfolio Hub
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
             Every assignment and case study note auto-saves to your browser. Export your finished artifacts anytime as a clean Markdown portfolio or JSON backup.
@@ -172,7 +172,7 @@ export function PortfolioHub({
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {[
-            { id: 'all' as const, label: 'All 17' },
+            { id: 'all' as const, label: 'All 11' },
             { id: 'completed' as const, label: 'Completed' },
             { id: 'in_progress' as const, label: 'In Progress' },
             { id: 'not_started' as const, label: 'Not Started' },
@@ -234,7 +234,7 @@ export function PortfolioHub({
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50">
               <tr>
-                <th className="px-5 py-3.5 font-semibold text-slate-700">Week / Deliverable</th>
+                <th className="px-5 py-3.5 font-semibold text-slate-700">Module / Deliverable</th>
                 <th className="px-4 py-3.5 font-semibold text-slate-700">Company</th>
                 <th className="px-4 py-3.5 font-semibold text-slate-700">Status</th>
                 <th className="px-4 py-3.5 font-semibold text-slate-700">Saved Work</th>

@@ -89,7 +89,7 @@ export function PWAInstallButton({ variant = 'sidebar' }: PWAInstallButtonProps)
                 <li>Open the published app link on your Samsung phone in <strong>Chrome</strong> or <strong>Samsung Internet</strong>.</li>
                 <li>Tap the browser menu (<strong>⋮</strong> in Chrome, or <strong>≡</strong> in Samsung Internet).</li>
                 <li>Tap <strong>Install app</strong> or <strong>Add page to → Home screen</strong>.</li>
-                <li>Launch <strong>TCS Academy</strong> straight from your home screen — works offline too.</li>
+                <li>Launch <strong>Digital Marketing Academy™</strong> straight from your home screen — works offline too.</li>
               </ol>
             )}
 

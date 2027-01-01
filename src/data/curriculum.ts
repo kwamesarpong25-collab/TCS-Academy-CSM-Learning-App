@@ -7,22 +7,25 @@ export const ALL_WEEKS: WeekModule[] = [...weeksPart1, ...weeksPart2, ...weeksPa
 
 export const ALL_TRACKS: CourseTrack[] = [
   'Foundations',
-  'Core Skills',
-  'Growth',
+  'Attraction',
+  'Conversion',
+  'Relationship',
+  'Revenue',
+  'Analytics',
+  'AI & Future',
   'Strategy',
-  'Technical',
-  'Career',
-  'Applied Practice',
-  'Capstone',
+  'Tools & Stack',
+  'Certification',
 ];
 
 export const ALL_COMPANIES: { name: CompanyName; tagline: string }[] = [
-  { name: 'PostHog', tagline: 'Product OS · PLG & DevTools' },
-  { name: 'HubSpot', tagline: 'CRM & Multi-Hub RevOps' },
-  { name: 'Camunda', tagline: 'Enterprise BPMN Orchestration' },
-  { name: 'Canonical', tagline: 'Ubuntu Pro & Infrastructure' },
-  { name: 'TestGorilla', tagline: 'Skills-Based Hiring SaaS' },
-  { name: 'Teramind', tagline: 'Security, Insider Threat & DLP' },
+  { name: 'RD Station', tagline: 'Original Curriculum Curator · Marketing & CRM' },
+  { name: 'HubSpot', tagline: 'Inbound Content & Marketing Hub' },
+  { name: 'Semrush', tagline: 'SEO, Backlinks & Channel Research' },
+  { name: 'Unbounce', tagline: 'Landing Pages & CRO' },
+  { name: 'ActiveCampaign', tagline: 'Email & Multi-Channel Automation' },
+  { name: 'Google Analytics', tagline: 'GA4 Attribution & Funnel KPIs' },
+  { name: 'Meta & AI Stack', tagline: 'Paid Social, WhatsApp & AI Agents' },
 ];
 
 export const TOTAL_LESSONS = ALL_WEEKS.reduce((sum, w) => sum + w.lessons.length, 0);
